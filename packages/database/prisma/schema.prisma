@@ -1,0 +1,272 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PublicationStatus {
+  DRAFT
+  REVIEW
+  PUBLISHED
+}
+
+enum NewsCategory {
+  OFFICIAL
+  MUSIC
+  CONCERT
+  DRAMA
+  OTHER
+}
+
+enum TicketStatus {
+  ANNOUNCED
+  OPEN
+  SOLD_OUT
+  CLOSED
+  POSTPONED
+}
+
+model Artist {
+  id String @id @default(uuid()) @db.Uuid
+  slug String @unique
+  name String
+  demoSeededAt DateTime? @db.Timestamptz(3)
+  news News[]
+  sources NewsSource[]
+  tours Tour[]
+  venues Venue[]
+  concerts Concert[]
+  albums Album[]
+  songs Song[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model NewsSource {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  name String
+  url String
+  active Boolean @default(true)
+  news News[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([artistId, url])
+}
+
+model News {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  sourceId String @db.Uuid
+  source NewsSource @relation(fields: [sourceId], references: [id])
+  slug String @unique
+  title String
+  summary String
+  body String
+  category NewsCategory
+  status PublicationStatus @default(DRAFT)
+  originalLanguage String
+  sourceUrl String
+  publishedAt DateTime? @db.Timestamptz(3)
+  isDemo Boolean @default(false)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([artistId, status, publishedAt])
+  @@index([sourceId])
+}
+
+model Tour {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  title String
+  sourceUrl String?
+  isDemo Boolean @default(false)
+  concerts Concert[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([artistId, title])
+}
+
+model Venue {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  name String
+  city String
+  country String @db.Char(2)
+  timeZone String
+  concerts Concert[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([artistId, name, city, country])
+  @@index([country, city])
+}
+
+model Concert {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  tourId String @db.Uuid
+  tour Tour @relation(fields: [tourId], references: [id])
+  venueId String @db.Uuid
+  venue Venue @relation(fields: [venueId], references: [id])
+  title String
+  startsAt DateTime? @db.Timestamptz(3)
+  localDate DateTime? @db.Date
+  sourceUrl String?
+  rulesUrl String?
+  realNameRequired Boolean?
+  status PublicationStatus @default(DRAFT)
+  isDemo Boolean @default(false)
+  ticketSales TicketSale[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([artistId, status, startsAt])
+  @@index([artistId, status, localDate])
+  @@index([tourId])
+  @@index([venueId])
+}
+
+model TicketSale {
+  id String @id @default(uuid()) @db.Uuid
+  concertId String @db.Uuid
+  concert Concert @relation(fields: [concertId], references: [id], onDelete: Cascade)
+  name String
+  platform String?
+  url String?
+  startsAt DateTime? @db.Timestamptz(3)
+  endsAt DateTime? @db.Timestamptz(3)
+  priceMin Decimal? @db.Decimal(12, 2)
+  priceMax Decimal? @db.Decimal(12, 2)
+  currency String? @db.Char(3)
+  status TicketStatus @default(ANNOUNCED)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([concertId, name])
+  @@index([startsAt])
+}
+
+model Album {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  title String
+  songs Song[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([artistId, title])
+}
+
+model Song {
+  id String @id @default(uuid()) @db.Uuid
+  artistId String @db.Uuid
+  artist Artist @relation(fields: [artistId], references: [id])
+  albumId String? @db.Uuid
+  album Album? @relation(fields: [albumId], references: [id], onDelete: SetNull)
+  title String
+  koreanTitle String?
+  featured Boolean @default(false)
+  status PublicationStatus @default(DRAFT)
+  videos SongVideo[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([artistId, title])
+  @@index([albumId])
+  @@index([artistId, status])
+}
+
+model SongVideo {
+  id String @id @default(uuid()) @db.Uuid
+  songId String @db.Uuid
+  song Song @relation(fields: [songId], references: [id], onDelete: Cascade)
+  youtubeId String @db.Char(11)
+  title String
+  official Boolean @default(false)
+  publishedAt DateTime? @db.Timestamptz(3)
+  versions ChantVersion[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([songId, youtubeId])
+  @@index([official, publishedAt])
+}
+
+model ChantVersion {
+  id String @id @default(uuid()) @db.Uuid
+  songVideoId String @db.Uuid
+  songVideo SongVideo @relation(fields: [songVideoId], references: [id], onDelete: Cascade)
+  name String
+  isDemo Boolean @default(true)
+  status PublicationStatus @default(DRAFT)
+  cues ChantCue[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([songVideoId, name])
+  @@index([songVideoId, status])
+}
+
+model ChantCue {
+  id String @id @default(uuid()) @db.Uuid
+  versionId String @db.Uuid
+  version ChantVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+  startMs Int
+  endMs Int
+  korean String
+  romanization String?
+  mandarin String?
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([versionId, startMs])
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique
+  passwordHash String
+  disabled Boolean @default(false)
+  roleId String @db.Uuid
+  role Role @relation(fields: [roleId], references: [id])
+  sessions Session[]
+  auditLogs AuditLog[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([roleId])
+}
+
+model Role {
+  id String @id @default(uuid()) @db.Uuid
+  name String @unique
+  users User[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+}
+
+model Session {
+  id String @id @default(uuid()) @db.Uuid
+  tokenHash String @unique
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([expiresAt])
+  @@index([userId])
+}
+
+model AuditLog {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @db.Uuid
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action String
+  resource String
+  recordId String? @db.Uuid
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([userId, createdAt])
+  @@index([resource, recordId])
+}

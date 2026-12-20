@@ -1,0 +1,201 @@
+{
+  "artist": "IU",
+  "reviewedOn": "2026-12-20",
+  "sources": {
+    "officialYouTube": "https://www.youtube.com/@dlwlrma",
+    "officialFancafeBoard": "https://cafe.daum.net/IU/Lqm8",
+    "officialCommunity": "https://berriz.in/ko/iu/notice",
+    "songIndex": "https://www.namu.moe/w/%EC%95%84%EC%9D%B4%EC%9C%A0/%EC%9D%91%EC%9B%90%EB%B2%95",
+    "officialDiscography": "https://www.edam-ent.com/eng/sub03/sub03_0301_view",
+    "lyricsCatalog": "https://www.melon.com/artist/song.htm?artistId=261143"
+  },
+  "songs": [
+    {
+      "key": "boo",
+      "album": { "title": "Growing Up" },
+      "song": { "title": "Boo", "koreanTitle": null, "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/1729942?wl_ref=list_tr_08_mab",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "hey-rock-ver",
+      "album": { "title": "Growing Up" },
+      "song": { "title": "있잖아 (Rock ver.)", "koreanTitle": null, "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/1729954?wl_ref=list_tr_08_mab",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "marshmallow",
+      "album": { "title": "IU...IM" },
+      "song": { "title": "Marshmallow", "koreanTitle": "마쉬멜로우", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/1833883",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "love-attack",
+      "album": { "title": "IU...IM" },
+      "song": { "title": "Love Attack", "koreanTitle": null, "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/1833881?wl_ref=list_tr_08_mab",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "good-day",
+      "album": { "title": "Real" },
+      "song": { "title": "Good Day", "koreanTitle": "좋은 날", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/2150694",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "you-and-i",
+      "album": { "title": "Last Fantasy" },
+      "song": { "title": "YOU&I", "koreanTitle": "너랑 나", "status": "DRAFT" },
+      "lyricsUrl": "https://www.genie.co.kr/detail/songInfo?xgnm=81175813",
+      "fanChant": {
+        "verification": "FANCAFE_POST_PENDING",
+        "performanceReferenceUrl": "https://www.melon.com/musicstory/detail.htm?mstorySeq=14741"
+      }
+    },
+    {
+      "key": "every-end-of-the-day",
+      "album": { "title": "스무 살의 봄" },
+      "song": { "title": "Every End of the Day", "koreanTitle": "하루 끝", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/2652787?wl_ref=list_tr_08_mab",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "the-red-shoes",
+      "album": { "title": "Modern Times" },
+      "song": { "title": "The Red Shoes", "koreanTitle": "분홍신", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/3226148",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "twenty-three",
+      "album": { "title": "CHAT-SHIRE" },
+      "song": { "title": "Twenty-three", "koreanTitle": "스물셋", "status": "DRAFT" },
+      "lyricsUrl": "https://www.genie.co.kr/detail/songInfo?xgnm=85295998",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "palette",
+      "album": { "title": "Palette" },
+      "song": { "title": "Palette (Feat. G-DRAGON)", "koreanTitle": "팔레트", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/30632853",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "dlwlrma",
+      "album": { "title": "Palette" },
+      "song": { "title": "이 지금", "koreanTitle": null, "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/30632852",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "bbibbi",
+      "album": { "title": "삐삐" },
+      "song": { "title": "BBIBBI", "koreanTitle": "삐삐", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/31264762?wl_ref=list_tr_08_chart",
+      "fanChant": { "verification": "FANCAFE_POST_PENDING" }
+    },
+    {
+      "key": "blueming",
+      "album": { "title": "Love poem" },
+      "song": { "title": "Blueming", "koreanTitle": "블루밍", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/5803785?wl_ref=list_tr_08",
+      "fanChant": {
+        "verification": "OFFICIAL_GUIDE",
+        "sourceUrl": "https://www.youtube.com/watch?v=REcKDqT4uhQ",
+        "publishedDate": "2019-11-19",
+        "video": { "youtubeId": "REcKDqT4uhQ", "title": "[IU] 'Blueming' Chant", "official": true, "publishedAt": null },
+        "version": { "name": "IU 官方應援教學", "isDemo": false, "status": "DRAFT" },
+        "cues": [],
+        "summary": "以手機訊息與花朵寫出曖昧初期的心情。",
+        "practiceNote": "先跟教學影片練開場的喊名節奏，再分段練短句接唱和段落之間的回應。"
+      }
+    },
+    {
+      "key": "lilac",
+      "album": { "title": "LILAC" },
+      "song": { "title": "LILAC", "koreanTitle": "라일락", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/6097466",
+      "fanChant": {
+        "verification": "OFFICIAL_GUIDE",
+        "sourceUrl": "https://www.youtube.com/watch?v=LqfimuFAFJ8",
+        "publishedDate": "2022-07-13",
+        "video": { "youtubeId": "LqfimuFAFJ8", "title": "[IU] 'LILAC' Fanchants Guide🔎", "official": true, "publishedAt": null },
+        "version": { "name": "IU 官方應援教學", "isDemo": false, "status": "DRAFT" },
+        "cues": [],
+        "summary": "以丁香花季和春日場景描寫對青春的一次明亮告別。",
+        "practiceNote": "副歌有左右兩側輪流回應的橋段。先跟著教學辨認輪到哪一側，再把交替回應接回音樂。"
+      }
+    },
+    {
+      "key": "shopper",
+      "album": { "title": "The Winning" },
+      "song": { "title": "Shopper", "koreanTitle": null, "status": "DRAFT" },
+      "lyricsUrl": "https://www.melon.com/song/detail.htm?songId=37229121",
+      "fanChant": {
+        "verification": "OFFICIAL_GUIDE",
+        "sourceUrl": "https://www.youtube.com/watch?v=FGLQ4PyhrNY",
+        "publishedDate": "2024-02-23",
+        "video": { "youtubeId": "FGLQ4PyhrNY", "title": "IU 'Shopper' 응원법🔎 (Fanchants Guide)", "official": true, "publishedAt": null },
+        "version": { "name": "IU 官方應援教學", "isDemo": false, "status": "DRAFT" },
+        "cues": [],
+        "summary": "用逛店和願望清單的比喻，寫出主動追求渴望的心情。",
+        "practiceNote": "主歌有密集的英文回應，適合先拆短句練拍點，再接到副歌裡的喊名和歡呼。"
+      }
+    },
+    {
+      "key": "holssi",
+      "album": { "title": "The Winning" },
+      "song": { "title": "Holssi", "koreanTitle": "홀씨", "status": "DRAFT" },
+      "lyricsUrl": "https://www.melon.com/song/detail.htm?songId=37222942",
+      "fanChant": {
+        "verification": "FANCAFE_POST_PENDING",
+        "performanceReferenceUrl": "https://www.dispatch.co.kr/2284451",
+        "officialLiveUrl": "https://www.youtube.com/watch?v=QKDjE-rqmSs"
+      }
+    },
+    {
+      "key": "i-stan-u",
+      "album": { "title": "The Winning" },
+      "song": { "title": "I stan U", "koreanTitle": "관객이 될게", "status": "DRAFT" },
+      "lyricsUrl": "https://music.bugs.co.kr/track/6234395?wl_ref=list_tr_08_ab",
+      "fanChant": {
+        "verification": "OFFICIAL_GUIDE",
+        "sourceUrl": "https://www.youtube.com/watch?v=6ElB5I2r-U8",
+        "publishedDate": "2024-02-24",
+        "video": { "youtubeId": "6ElB5I2r-U8", "title": "IU '관객이 될게 (I stan U)' 응원법🔎 (Fanchants Guide)", "official": true, "publishedAt": null },
+        "version": { "name": "IU 官方應援教學", "isDemo": false, "status": "DRAFT" },
+        "cues": [],
+        "summary": "以觀眾的視角描寫對一個人的信任與長久支持。",
+        "practiceNote": "先練副歌前後的接喊，再注意後段歡呼與最後的集體喊名。"
+      }
+    }
+  ],
+  "reverseFanChants": [
+    {
+      "songKey": "you-and-i",
+      "title": "I&YOU (나랑 너)",
+      "verification": "OFFICIAL_REVERSE_LIVE",
+      "event": "2023 IU Fan Concert ‘I+UN1VER5E’",
+      "sourceUrl": "https://www.youtube.com/watch?v=xn-sXh2y0dk",
+      "contextUrl": "https://iutsc.com/2023-iu-fan-concert-iun1ver5e/",
+      "publishedDate": "2023-10-21",
+      "video": { "youtubeId": "xn-sXh2y0dk", "title": "[IU] '나랑 너(I&YOU)' Live Clip (2023 IU Fan Concert 'I+UN1VER5E')", "official": true, "publishedAt": null },
+      "version": { "name": "I&YOU 反向應援現場（2023 I+UN1VER5E）", "isDemo": false, "status": "DRAFT" },
+      "cues": [],
+      "practiceNote": "UAENA 演唱〈YOU&I〉，IU 負責應援。可跟著影片練觀眾的演唱部分，並留意 IU 在句尾和空拍的回應。"
+    }
+  ],
+  "followUp": [
+    {
+      "songKey": "i-stan-u",
+      "event": "2025 IU FAN MEET-UP [Bye, Summer]",
+      "note": "媒體證實現場演出，粉絲提到反向應援。仍待核對官方影片是否保留該段及具體做法。",
+      "eventVideoUrl": "https://www.youtube.com/watch?v=UV6XYu33Yr0",
+      "performanceReferenceUrl": "https://www.dispatch.co.kr/2331662",
+      "leadUrl": "https://workingww.twstalker.com/are_iu"
+    }
+  ]
+}

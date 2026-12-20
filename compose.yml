@@ -1,0 +1,129 @@
+name: uaena-hub
+x-api-env: &api-env
+  DATABASE_URL: postgresql://uaena:${POSTGRES_PASSWORD:?Run ./scripts/init-local.sh first}@db:5432/uaena?schema=public
+  PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+  ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@uaena.local}
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: uaena
+      POSTGRES_USER: uaena
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run ./scripts/init-local.sh first}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uaena -d uaena"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  migrate:
+    build: { context: ., target: tooling }
+    environment:
+      <<: *api-env
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+      SEED_DEMO: ${SEED_DEMO:-true}
+    command: ["sh", "-ec", "pnpm --filter @uaena/database migrate && pnpm --filter @uaena/database seed && pnpm --filter @uaena/api exec tsx src/init-admin.ts"]
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data]
+    restart: "no"
+  api:
+    build: { context: ., target: api }
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [edge, data]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/health/ready').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  web:
+    build: { context: ., target: web }
+    depends_on:
+      api: { condition: service_healthy }
+    networks: [edge]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  gateway:
+    image: caddy:2-alpine
+    volumes:
+      - ./infrastructure/gateway/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    ports:
+      - "127.0.0.1:${GATEWAY_PORT:-8080}:8080"
+    networks: [edge]
+    depends_on:
+      web: { condition: service_healthy }
+      api: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health/ready"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+  worker:
+    profiles: [worker]
+    build: { context: ., target: tooling }
+    environment: *api-env
+    command: ["pnpm", "--filter", "@uaena/worker", "start"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [data]
+    restart: unless-stopped
+  scheduler:
+    profiles: [scheduler]
+    build: { context: ., target: tooling }
+    environment:
+      <<: *api-env
+      SCHEDULER_INTERVAL_SECONDS: "3600"
+    command: ["pnpm", "--filter", "@uaena/worker", "start"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [data]
+    restart: unless-stopped
+  backup:
+    profiles: [backup]
+    image: postgres:16-alpine
+    environment:
+      PGPASSWORD: ${POSTGRES_PASSWORD:?Run ./scripts/init-local.sh first}
+    entrypoint: ["/bin/sh", "/scripts/backup.sh"]
+    volumes:
+      - ./infrastructure/backup:/scripts:ro
+      - ./backups:/backups
+    depends_on:
+      db: { condition: service_healthy }
+    networks: [data]
+    restart: "no"
+  check:
+    profiles: [test]
+    build: { context: ., target: tooling }
+    command: ["sh", "-ec", "pnpm typecheck && pnpm lint && pnpm build && pnpm test"]
+    networks: [edge]
+  e2e:
+    profiles: [test]
+    build: { context: ., target: e2e }
+    environment:
+      PLAYWRIGHT_BASE_URL: http://localhost:8080
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-admin@uaena.local}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      gateway: { condition: service_healthy }
+    network_mode: "service:gateway"
+    command: ["pnpm", "test:e2e"]
+networks:
+  edge:
+  data: { internal: true }
+volumes:
+  postgres-data:
+  caddy-data:
+  caddy-config:

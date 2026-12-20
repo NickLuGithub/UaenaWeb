@@ -1,0 +1,24 @@
+{
+    admin off
+}
+{$SITE_ADDRESS::8080} {
+    encode zstd gzip
+    header {
+        X-Content-Type-Options nosniff
+        X-Frame-Options DENY
+        Referrer-Policy strict-origin-when-cross-origin
+        Permissions-Policy "camera=(), microphone=(), geolocation=()"
+        -Server
+    }
+    @swagger path /api/v1/docs /api/v1/docs/*
+    header @swagger Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'"
+    @app not path /api/v1/docs /api/v1/docs/*
+    header @app Content-Security-Policy "default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; connect-src 'self'; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"
+    @api path /api/* /health/*
+    reverse_proxy @api api:3000
+    reverse_proxy {$WEB_UPSTREAM:web:8080}
+    log {
+        output stdout
+        format json
+    }
+}

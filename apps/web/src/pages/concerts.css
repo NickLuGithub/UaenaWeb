@@ -1,0 +1,264 @@
+.concert-page-header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin-bottom: 22px;
+}
+.concert-page-header .page-title { margin: 0; }
+.concert-view-control {
+  display: inline-flex;
+  gap: 3px;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  background: var(--surface);
+}
+.concert-view-control button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 37px;
+  padding-inline: 11px;
+  border-radius: 9px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.concert-view-control button:hover { background: var(--bg); }
+.concert-view-control button[aria-pressed="true"] { background: var(--soft); color: var(--primary); }
+.concert-filter-bar { display: grid; grid-template-columns: minmax(155px, 1.15fr) repeat(2, minmax(106px, .65fr)) minmax(110px, 1fr) minmax(106px, .65fr); }
+.concert-filter-bar .search-box { padding-inline-start: 3px; }
+.concert-filter-bar > select, .concert-country-trigger {
+  width: 100%;
+  font-size: 13px;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+.concert-country-filter { position: relative; min-width: 0; }
+.concert-country-trigger {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  cursor: pointer;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--raised);
+  list-style: none;
+}
+.concert-country-trigger::-webkit-details-marker { display: none; }
+.concert-country-trigger span:not(.country-flag) { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.concert-country-trigger svg:last-child { color: var(--primary); }
+.concert-country-options {
+  position: absolute;
+  z-index: 4;
+  inset: calc(100% + 5px) auto auto 0;
+  width: max(100%, 160px);
+  max-height: 240px;
+  overflow: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.concert-country-options button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 36px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  text-align: start;
+  font-size: 13px;
+}
+.concert-country-options button:hover, .concert-country-options button[aria-pressed="true"] { background: var(--soft); color: var(--primary); }
+.concert-country-options button > span:not(.country-flag) { flex: 1; }
+.country-flag {
+  display: inline-block;
+  flex: none;
+  width: 19px;
+  height: 14px;
+  border-radius: 2px;
+  object-fit: cover;
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+  vertical-align: middle;
+}
+.country-flag-fallback { display: inline-grid; place-items: center; color: var(--primary); box-shadow: none; }
+.concert-calendar {
+  --calendar-line: color-mix(in srgb, var(--line) 74%, var(--surface));
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 19px;
+  box-shadow: var(--shadow);
+}
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 16px;
+}
+.calendar-nav, .calendar-jump { display: flex; align-items: center; min-width: 0; gap: 7px; flex-wrap: wrap; }
+.calendar-nav h2 {
+  font: 740 clamp(19px, 3.1vw, 28px)/1.2 var(--font-display);
+  min-width: 7ch;
+  text-align: center;
+  margin-inline: 4px;
+}
+.calendar-nav .icon-button { min-width: 36px; min-height: 36px; }
+.calendar-nav .button, .calendar-jump .button {
+  min-height: 36px;
+  padding: 4px 10px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.calendar-nav .button { margin-inline-start: 3px; }
+.calendar-jump input:not([type=checkbox], [type=range]), .calendar-jump select { min-height: 36px; padding: 4px 7px; font-size: 13px; }
+.calendar-jump input { width: 82px; }
+.calendar-weekdays, .calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); }
+.calendar-weekdays { color: var(--muted); background: var(--bg); border-top: 1px solid var(--calendar-line); text-align: center; }
+.calendar-weekdays span { padding-block: 6px; font-size: 13px; font-weight: 650; }
+.calendar-cell {
+  position: relative;
+  min-width: 0;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  border: solid var(--calendar-line);
+  border-width: 1px 1px 0 0;
+}
+.calendar-cell:nth-child(7n) { border-inline-end-width: 0; }
+.calendar-cell:last-child { border-end-end-radius: 18px; }
+.calendar-cell:nth-last-child(7) { border-end-start-radius: 18px; }
+.calendar-cell-empty { background: color-mix(in srgb, var(--bg) 70%, transparent); }
+.calendar-cell-has-events { background: color-mix(in srgb, var(--soft) 68%, var(--surface)); }
+.calendar-cell[data-selected]::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  inset: 0;
+  border: 1px solid var(--focus);
+  z-index: 1;
+}
+.calendar-day-button {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  padding: 5px;
+  align-items: start;
+  gap: 4px;
+  justify-content: space-between;
+  border-radius: inherit;
+  color: var(--muted);
+}
+.calendar-day-button:hover { background: color-mix(in srgb, var(--soft) 48%, transparent); }
+.calendar-day-button:focus-visible { outline-offset: -3px; z-index: 2; }
+.calendar-day-number {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.calendar-cell-has-events .calendar-day-number { color: var(--text); font-weight: 800; }
+.calendar-day-button[aria-current="date"] .calendar-day-number { background: var(--primary); color: var(--primary-ink); font-weight: 800; }
+.calendar-day-count { font-size: 10px; color: var(--primary); line-height: 26px; }
+.calendar-cell-events { position: relative; display: grid; gap: 4px; margin: 33px 4px 5px; pointer-events: none; }
+.concert-calendar-event {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  background: var(--raised);
+  border-radius: 6px;
+  box-shadow: inset 2px 0 0 color-mix(in srgb, var(--primary) 50%, var(--soft));
+  pointer-events: auto;
+}
+.concert-calendar-event:hover, .concert-calendar-event:focus-within { box-shadow: inset 2px 0 0 var(--primary), 0 1px 6px #44225822; }
+.concert-calendar-event-link {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+  padding: 4px 4px 4px 7px;
+  border-radius: 6px;
+  font-size: 11px;
+  line-height: 1.3;
+}
+.concert-calendar-event-city { display: flex; align-items: center; gap: 4px; color: var(--primary); min-width: 0; }
+.concert-calendar-event-city strong, .concert-calendar-event-title { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-width: 0; }
+.concert-calendar-event-city .country-flag { width: 14px; height: 10px; }
+.concert-calendar-event-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 2px 4px; font-size: 10px; color: var(--muted); }
+.concert-calendar-event-meta .concert-sale { font-size: 9px; padding: 1px 4px; }
+.concert-calendar-event-info { display: grid; place-items: center; width: 24px; height: 24px; color: var(--primary); border-radius: 5px; }
+.concert-calendar-event-info:hover { background: var(--soft); }
+.calendar-more { pointer-events: auto; width: fit-content; padding: 2px 6px; font-size: 11px; color: var(--primary); font-weight: 700; }
+.calendar-more:hover { text-decoration: underline; }
+.calendar-mobile-flags { display: none; }
+.concert-sale { display: inline-flex; padding: 2px 7px; border-radius: 99px; background: var(--soft); color: var(--primary); font-weight: 700; font-size: 11px; line-height: 1.4; white-space: nowrap; }
+.concert-sale-open { background: #e4f4eb; color: #216245; }
+.concert-sale-sold_out, .concert-sale-closed { background: var(--bg); color: var(--muted); }
+.concert-sale-postponed { background: var(--soft-pink); color: var(--error); }
+[data-theme="dark"] .concert-sale-open { background: #223e35; color: #b0e8ca; }
+.concert-agenda-section { margin-block-start: 22px; scroll-margin-block: 10px; }
+.concert-agenda-section h2 { font: 750 22px/1.25 var(--font-display); margin-bottom: 10px; }
+.concert-agenda-heading { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.concert-agenda-heading h2 { display: flex; align-items: center; gap: 8px; }
+.concert-agenda-heading span, .concert-empty-line { font-size: 13px; color: var(--muted); }
+.concert-empty-line { padding: 14px; background: var(--surface); border-radius: 11px; border: 1px solid var(--line); }
+.concert-agenda-groups { display: grid; gap: 12px; }
+.concert-agenda-group > h3 { margin-bottom: 6px; color: var(--primary); font-size: 14px; font-weight: 750; }
+.concert-agenda-list { overflow: hidden; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+.concert-agenda-row { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 9px; padding: 10px 13px; }
+.concert-agenda-row + .concert-agenda-row { border-top: 1px solid var(--line); }
+.concert-agenda-row:hover { background: color-mix(in srgb, var(--soft) 48%, var(--surface)); }
+.concert-agenda-row:focus-visible { outline-offset: -4px; }
+.concert-agenda-name { min-width: 0; }
+.concert-agenda-name h3 { margin-block: 3px; font-size: 15px; font-weight: 750; }
+.concert-agenda-name p { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+.concert-agenda-location { display: flex; align-items: center; gap: 6px; color: var(--primary); font-size: 12px; font-weight: 700; }
+.concert-agenda-time { display: flex; flex-direction: column; align-items: end; gap: 4px; color: var(--muted); font-size: 12px; }
+.concert-event-dialog {
+  width: min(440px, calc(100% - 30px));
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
+}
+.concert-event-dialog::backdrop { background: #190e24a8; }
+.concert-event-dialog article { padding: 19px; }
+.concert-dialog-top, .concert-dialog-actions { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 9px; }
+.concert-event-dialog h2 { font: 750 24px/1.25 var(--font-display); }
+.concert-dialog-venue { display: flex; align-items: center; gap: 6px; color: var(--muted); margin-block: 10px; font-size: 14px; }
+.concert-dialog-actions { margin: 13px 0 0; }
+
+@media (max-width: 900px) {
+  .concert-filter-bar { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .concert-filter-bar .search-box { grid-column: 1 / -1; }
+}
+@media (max-width: 700px) {
+  .concert-filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 9px; gap: 7px; }
+  .concert-page-header { margin-bottom: 14px; }
+  .calendar-toolbar { padding: 11px 8px; gap: 9px; }
+  .calendar-nav { gap: 4px; }
+  .calendar-nav h2 { margin-inline: 2px; }
+  .calendar-nav .icon-button { min-width: 32px; min-height: 32px; }
+  .calendar-jump { gap: 5px; }
+  .calendar-cell { min-height: 62px; }
+  .calendar-day-button { flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; padding: 4px 1px; }
+  .calendar-day-count { display: none; }
+  .calendar-cell-events { display: none; }
+  .calendar-mobile-flags { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; width: 100%; }
+  .calendar-mobile-flags .country-flag { width: clamp(9px, 3vw, 13px); height: clamp(7px, 2.2vw, 10px); }
+  .calendar-mobile-flags span:not(.country-flag) { font-size: 9px; line-height: 1; }
+  #concert-day-agenda { scroll-margin-bottom: calc(74px + env(safe-area-inset-bottom)); }
+}

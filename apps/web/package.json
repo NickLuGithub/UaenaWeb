@@ -1,0 +1,31 @@
+{
+  "name": "@uaena/web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "@radix-ui/react-slot": "1.2.3",
+    "@tanstack/react-query": "5.80.6",
+    "@uaena/shared": "workspace:*",
+    "@uaena/validation": "workspace:*",
+    "class-variance-authority": "0.7.1",
+    "clsx": "2.1.1",
+    "flag-icons": "7.9.0",
+    "lucide-react": "0.514.0",
+    "motion": "12.16.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-router-dom": "7.18.8",
+    "tailwind-merge": "3.3.0",
+    "zustand": "5.0.5"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "4.3.5",
+    "@vitejs/plugin-react": "4.5.1",
+    "tailwindcss": "4.3.5",
+    "vite": "6.4.6"
+  }
+}

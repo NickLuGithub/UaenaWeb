@@ -1,0 +1,36 @@
+{
+  "sources": [
+    { "name": "IU 官方 Berriz", "url": "https://berriz.in/ko/iu/notice", "active": true },
+    { "name": "PULP Live World", "url": "https://pulpliveworld.com/", "active": true },
+    { "name": "이지금 · IU Official", "url": "https://www.youtube.com/@dlwlrma", "active": true }
+  ],
+  "news": [
+    {
+      "source": "https://berriz.in/ko/iu/notice",
+      "slug": "iu-2027-a-known-person-tour",
+      "title": "IU《A Known Person》2027 世界巡演公布首波場次",
+      "summary": "首波行程涵蓋 10 座城市、19 場演出，1 月從曼谷出發。臺灣安排高雄與臺北各兩場。",
+      "body": "IU 2027 年世界巡演《A Known Person》首波行程從 1 月 16、17 日的曼谷場開始，接著前往布拉干、高雄、雪梨、新加坡、吉隆坡、東京、臺北、香港與雅加達。\n\n高雄場安排在 2 月 13、14 日於高雄國家體育場舉行。臺北場為 4 月 17、18 日，地點是臺北大巨蛋。各地開演與售票資訊依當地主辦及售票平台公告更新。",
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "originalLanguage": "ko"
+    },
+    {
+      "source": "https://berriz.in/ko/iu/notice",
+      "slug": "iu-2027-kaohsiung-ticketing",
+      "title": "IU 2027 高雄場兩晚 18:30 開演，12 月 25 日起分階段售票",
+      "summary": "IU 於 2 月 13、14 日在高雄國家體育場演出。拓元於 12 月 25 日中午開放會員優先購，26 日中午開始一般售票。",
+      "body": "高雄兩場演出分別在 2027 年 2 月 13 日與 14 日舉行，皆為臺灣時間 18:30 開演，地點是高雄國家體育場。\n\n依官方公告，完成登記的 UAENA 第 9 期會員可於 2026 年 12 月 25 日 12:00 至 12 月 26 日 08:00 參加優先購。一般售票自 12 月 26 日 12:00 開始，兩階段均由拓元售票。票價及入場細則依後續官方公告。",
+      "sourceUrl": "https://berriz.in/en/iu/notice/2977",
+      "originalLanguage": "en"
+    },
+    {
+      "source": "https://pulpliveworld.com/",
+      "slug": "iu-2027-bulacan-ticketing",
+      "title": "IU 2027 布拉干場公告兩場演出與購票管道",
+      "summary": "兩場演出訂於 1 月 30、31 日在 Philippine Sports Stadium 舉行，一般售票於菲律賓時間 12 月 20 日中午開始。",
+      "body": "IU 將於 2027 年 1 月 30、31 日在布拉干的 Philippine Sports Stadium 演出，兩日均為菲律賓時間 18:00。\n\nPULP Live World 公布，一般售票於 2026 年 12 月 20 日 12:00 開始，可透過 PULP Tickets 網站或 SM Ticketmaster 售票櫃檯購票。開賣時間為菲律賓當地時間，實際票況以售票平台為準。",
+      "sourceUrl": "https://pulpliveworld.com/Shows/303",
+      "originalLanguage": "en"
+    }
+  ]
+}

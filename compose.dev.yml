@@ -1,0 +1,42 @@
+services:
+  api:
+    build: { target: tooling }
+    volumes:
+      - ./apps/api/src:/workspace/apps/api/src:ro
+      - ./packages/database/src:/workspace/packages/database/src:ro
+      - ./packages/shared/src:/workspace/packages/shared/src:ro
+      - ./packages/validation/src:/workspace/packages/validation/src:ro
+      - dev-node-modules:/workspace/node_modules
+      - dev-api-modules:/workspace/apps/api/node_modules
+      - dev-db-modules:/workspace/packages/database/node_modules
+      - dev-validation-modules:/workspace/packages/validation/node_modules
+    command: ["pnpm", "--filter", "@uaena/api", "dev"]
+    environment:
+      NODE_ENV: development
+      CHOKIDAR_USEPOLLING: "true"
+  web:
+    build: { target: tooling }
+    volumes:
+      - ./apps/web/src:/workspace/apps/web/src:ro
+      - ./apps/web/public:/workspace/apps/web/public:ro
+      - ./apps/web/index.html:/workspace/apps/web/index.html:ro
+      - ./apps/web/vite.config.ts:/workspace/apps/web/vite.config.ts:ro
+      - ./packages/shared/src:/workspace/packages/shared/src:ro
+      - ./packages/validation/src:/workspace/packages/validation/src:ro
+      - dev-node-modules:/workspace/node_modules
+      - dev-web-modules:/workspace/apps/web/node_modules
+      - dev-validation-modules:/workspace/packages/validation/node_modules
+    command: ["pnpm", "--filter", "@uaena/web", "dev"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+  gateway:
+    environment:
+      WEB_UPSTREAM: web:5173
+    volumes:
+      - ./infrastructure/gateway/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+volumes:
+  dev-node-modules:
+  dev-web-modules:
+  dev-api-modules:
+  dev-db-modules:
+  dev-validation-modules:

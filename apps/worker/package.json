@@ -1,0 +1,7 @@
+{
+  "name": "@uaena/worker",
+  "private": true,
+  "type": "module",
+  "scripts": { "start": "tsx src/index.ts" },
+  "dependencies": { "@uaena/database": "workspace:*", "@uaena/validation": "workspace:*", "tsx": "4.19.4" }
+}

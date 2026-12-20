@@ -1,0 +1,349 @@
+{
+  "checkedOn": "2026-12-20",
+  "artistSlug": "iu",
+  "tour": {
+    "title": "2027 IU WORLD TOUR CONCERT ⟨A Known Person⟩",
+    "sourceUrl": "https://www.youtube.com/watch?v=JS4rH-CpTVE",
+    "scheduleSourceUrl": "https://berriz.in/ko/iu/notice/2850",
+    "isDemo": false
+  },
+  "notes": [
+    "收錄首波官宣場次。後續加場與新增城市待官方公布。",
+    "每筆場次以 venueKey 與 localDate 識別。localDate 與 localTime 為場館當地日期及時間，startsAt 使用 UTC。尚未核實開演時間時，localTime 與 startsAt 留空。",
+    "開演時間待公布時，將已確認的 localDate 保存為場館當地日期。月曆會使用該日期，開演時間欄位仍保留空值。",
+    "各售票階段適用同一場館的兩場演出。票價為公布的票面價範圍，售票時段依公告記錄，即時餘票及入場驗證規則請查售票平台。高雄售票連結目前為拓元首頁，待專頁公布後更新。",
+    "曼谷 Trip.com 的截止時間採 YJ Partners 12 月 14 日更新的時程。"
+  ],
+  "venues": [
+    {
+      "key": "bangkok",
+      "city": "曼谷",
+      "name": "Rajamangala National Stadium",
+      "country": "TH",
+      "timeZone": "Asia/Bangkok"
+    },
+    {
+      "key": "bulacan",
+      "city": "布拉干",
+      "name": "Philippine Sports Stadium",
+      "country": "PH",
+      "timeZone": "Asia/Manila"
+    },
+    {
+      "key": "kaohsiung",
+      "city": "高雄",
+      "name": "高雄國家體育場（世運主場館）",
+      "country": "TW",
+      "timeZone": "Asia/Taipei"
+    },
+    {
+      "key": "sydney",
+      "city": "雪梨",
+      "name": "ENGIE Stadium",
+      "country": "AU",
+      "timeZone": "Australia/Sydney"
+    },
+    {
+      "key": "singapore",
+      "city": "新加坡",
+      "name": "National Stadium",
+      "country": "SG",
+      "timeZone": "Asia/Singapore"
+    },
+    {
+      "key": "kuala-lumpur",
+      "city": "吉隆坡",
+      "name": "TM Stadium Nasional",
+      "country": "MY",
+      "timeZone": "Asia/Kuala_Lumpur"
+    },
+    {
+      "key": "tokyo",
+      "city": "東京",
+      "name": "東京巨蛋",
+      "country": "JP",
+      "timeZone": "Asia/Tokyo"
+    },
+    {
+      "key": "taipei",
+      "city": "臺北",
+      "name": "臺北大巨蛋",
+      "country": "TW",
+      "timeZone": "Asia/Taipei"
+    },
+    {
+      "key": "hong-kong",
+      "city": "香港",
+      "name": "啟德主場館",
+      "country": "HK",
+      "timeZone": "Asia/Hong_Kong"
+    },
+    {
+      "key": "jakarta",
+      "city": "雅加達",
+      "name": "Jakarta International Stadium",
+      "country": "ID",
+      "timeZone": "Asia/Jakarta"
+    }
+  ],
+  "concerts": [
+    {
+      "venueKey": "bangkok",
+      "title": "IU《A Known Person》曼谷場（01/16）",
+      "localDate": "2027-01-16",
+      "localTime": "19:00",
+      "startsAt": "2027-01-16T12:00:00Z",
+      "sourceUrl": "https://x.com/YJPARTNERS/status/2132460669710811512",
+      "isDemo": false
+    },
+    {
+      "venueKey": "bangkok",
+      "title": "IU《A Known Person》曼谷場（01/17）",
+      "localDate": "2027-01-17",
+      "localTime": "19:00",
+      "startsAt": "2027-01-17T12:00:00Z",
+      "sourceUrl": "https://x.com/YJPARTNERS/status/2132460669710811512",
+      "isDemo": false
+    },
+    {
+      "venueKey": "bulacan",
+      "title": "IU《A Known Person》布拉干場（01/30）",
+      "localDate": "2027-01-30",
+      "localTime": "18:00",
+      "startsAt": "2027-01-30T10:00:00Z",
+      "sourceUrl": "https://ticketmaster.ph/activity/detail/27ph_iu",
+      "isDemo": false
+    },
+    {
+      "venueKey": "bulacan",
+      "title": "IU《A Known Person》布拉干場（01/31）",
+      "localDate": "2027-01-31",
+      "localTime": "18:00",
+      "startsAt": "2027-01-31T10:00:00Z",
+      "sourceUrl": "https://ticketmaster.ph/activity/detail/27ph_iu",
+      "isDemo": false
+    },
+    {
+      "venueKey": "kaohsiung",
+      "title": "IU《A Known Person》高雄場（02/13）",
+      "localDate": "2027-02-13",
+      "localTime": "18:30",
+      "startsAt": "2027-02-13T10:30:00Z",
+      "sourceUrl": "https://berriz.in/en/iu/notice/2977",
+      "isDemo": false
+    },
+    {
+      "venueKey": "kaohsiung",
+      "title": "IU《A Known Person》高雄場（02/14）",
+      "localDate": "2027-02-14",
+      "localTime": "18:30",
+      "startsAt": "2027-02-14T10:30:00Z",
+      "sourceUrl": "https://berriz.in/en/iu/notice/2977",
+      "isDemo": false
+    },
+    {
+      "venueKey": "sydney",
+      "title": "IU《A Known Person》雪梨場（02/27）",
+      "localDate": "2027-02-27",
+      "localTime": "19:30",
+      "startsAt": "2027-02-27T08:30:00Z",
+      "sourceUrl": "https://x.com/applewood_kr/status/2125139298706190459",
+      "isDemo": false
+    },
+    {
+      "venueKey": "singapore",
+      "title": "IU《A Known Person》新加坡場（03/06）",
+      "localDate": "2027-03-06",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "singapore",
+      "title": "IU《A Known Person》新加坡場（03/07）",
+      "localDate": "2027-03-07",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "kuala-lumpur",
+      "title": "IU《A Known Person》吉隆坡場（03/27）",
+      "localDate": "2027-03-27",
+      "localTime": "19:30",
+      "startsAt": "2027-03-27T11:30:00Z",
+      "sourceUrl": "https://x.com/imemalaysia/status/2124835366498701464",
+      "isDemo": false
+    },
+    {
+      "venueKey": "kuala-lumpur",
+      "title": "IU《A Known Person》吉隆坡場（03/28）",
+      "localDate": "2027-03-28",
+      "localTime": "19:30",
+      "startsAt": "2027-03-28T11:30:00Z",
+      "sourceUrl": "https://x.com/imemalaysia/status/2124835366498701464",
+      "isDemo": false
+    },
+    {
+      "venueKey": "tokyo",
+      "title": "IU《A Known Person》東京場（04/07）",
+      "localDate": "2027-04-07",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://www.tokyo-dome.co.jp/dome/event/9310",
+      "isDemo": false
+    },
+    {
+      "venueKey": "tokyo",
+      "title": "IU《A Known Person》東京場（04/08）",
+      "localDate": "2027-04-08",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://www.tokyo-dome.co.jp/dome/event/9311",
+      "isDemo": false
+    },
+    {
+      "venueKey": "taipei",
+      "title": "IU《A Known Person》臺北場（04/17）",
+      "localDate": "2027-04-17",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "taipei",
+      "title": "IU《A Known Person》臺北場（04/18）",
+      "localDate": "2027-04-18",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "hong-kong",
+      "title": "IU《A Known Person》香港場（04/24）",
+      "localDate": "2027-04-24",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "hong-kong",
+      "title": "IU《A Known Person》香港場（04/25）",
+      "localDate": "2027-04-25",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://berriz.in/ko/iu/notice/2850",
+      "isDemo": false
+    },
+    {
+      "venueKey": "jakarta",
+      "title": "IU《A Known Person》雅加達場（05/08）",
+      "localDate": "2027-05-08",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://ime.co/blog/tour/2027-iu-world-tour-concert-in-jakarta/",
+      "isDemo": false
+    },
+    {
+      "venueKey": "jakarta",
+      "title": "IU《A Known Person》雅加達場（05/09）",
+      "localDate": "2027-05-09",
+      "localTime": null,
+      "startsAt": null,
+      "sourceUrl": "https://ime.co/blog/tour/2027-iu-world-tour-concert-in-jakarta/",
+      "isDemo": false
+    }
+  ],
+  "ticketSales": [
+    {
+      "venueKey": "bangkok",
+      "name": "UAENA 第 9 期會員預售",
+      "platform": "All Ticket",
+      "url": "https://www.allticket.com/event/2027IUWORLDTOURINBANGKOK",
+      "startsAt": "2026-12-12T05:00:00Z",
+      "endsAt": "2026-12-12T16:59:59Z",
+      "priceMin": "2900",
+      "priceMax": "7900",
+      "currency": "THB",
+      "sourceUrl": "https://nitter.cf/YJPARTNERS/status/2130980848258453856"
+    },
+    {
+      "venueKey": "bangkok",
+      "name": "一般售票",
+      "platform": "All Ticket",
+      "url": "https://www.allticket.com/event/2027IUWORLDTOURINBANGKOK",
+      "startsAt": "2026-12-13T05:00:00Z",
+      "endsAt": null,
+      "priceMin": "2900",
+      "priceMax": "7900",
+      "currency": "THB",
+      "sourceUrl": "https://x.com/YJPARTNERS/status/2132460669710811512"
+    },
+    {
+      "venueKey": "bangkok",
+      "name": "Trip.com 售票",
+      "platform": "Trip.com",
+      "url": "https://www.trip.com/events/bangkok--2027-iu-world-tour-concert-in-bangkok-20261130/",
+      "startsAt": "2026-12-13T05:00:00Z",
+      "endsAt": "2026-12-31T14:59:59Z",
+      "priceMin": null,
+      "priceMax": null,
+      "currency": null,
+      "sourceUrl": "https://x.com/YJPARTNERS/status/2132460669710811512"
+    },
+    {
+      "venueKey": "bulacan",
+      "name": "UAENA 第 9 期會員預售",
+      "platform": "PULP Tickets",
+      "url": "https://www.pulptickets.com/",
+      "startsAt": "2026-12-19T02:00:00Z",
+      "endsAt": "2026-12-19T14:00:00Z",
+      "priceMin": "5500",
+      "priceMax": "20000",
+      "currency": "PHP",
+      "sourceUrl": "https://pulpliveworld.com/Shows/303"
+    },
+    {
+      "venueKey": "bulacan",
+      "name": "一般售票",
+      "platform": "PULP Tickets／SM Ticketmaster 售票櫃檯",
+      "url": "https://www.pulptickets.com/",
+      "startsAt": "2026-12-20T04:00:00Z",
+      "endsAt": null,
+      "priceMin": "5500",
+      "priceMax": "20000",
+      "currency": "PHP",
+      "sourceUrl": "https://pulpliveworld.com/Shows/303",
+      "alternateUrl": "https://ticketmaster.ph/activity/detail/27ph_iu"
+    },
+    {
+      "venueKey": "kaohsiung",
+      "name": "UAENA 第 9 期會員預售",
+      "platform": "拓元售票",
+      "url": "https://tixcraft.com/",
+      "startsAt": "2026-12-25T04:00:00Z",
+      "endsAt": "2026-12-26T00:00:00Z",
+      "priceMin": null,
+      "priceMax": null,
+      "currency": null,
+      "sourceUrl": "https://berriz.in/en/iu/notice/2977"
+    },
+    {
+      "venueKey": "kaohsiung",
+      "name": "一般售票",
+      "platform": "拓元售票",
+      "url": "https://tixcraft.com/",
+      "startsAt": "2026-12-26T04:00:00Z",
+      "endsAt": null,
+      "priceMin": null,
+      "priceMax": null,
+      "currency": null,
+      "sourceUrl": "https://berriz.in/en/iu/notice/2977"
+    }
+  ]
+}

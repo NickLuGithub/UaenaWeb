@@ -1,0 +1,17 @@
+services:
+  migrate:
+    environment:
+      SEED_DEMO: ${SEED_DEMO:-false}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the HTTPS public origin}
+  api:
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the HTTPS public origin}
+      REQUIRE_HTTPS: "true"
+  gateway:
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:?Set the public HTTPS hostname}
+    ports:
+      - "80:80"
+      - "443:443"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://api:3000/health/ready"]
