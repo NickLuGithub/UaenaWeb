@@ -2,7 +2,7 @@
 
 | 地端元件 | 目標服務 | 遷移工作 |
 | --- | --- | --- |
-| Vite 與 Nginx | Firebase Hosting 或 Cloud Run | 保留 SPA fallback 與 `/api/v1` 同源轉發 |
+| Next.js standalone | Cloud Run | 部署 Node 容器，配置公開 Origin、索引開關與 `/api/v1` 同源轉發 |
 | Fastify API | Cloud Run | 維持健康探針、配置公開 Origin、Secret Manager 與 TLS |
 | PostgreSQL | Cloud SQL | 驗證備份可還原後遷移，Migration 使用一次性工作執行 |
 | Worker | Cloud Run Jobs | 以可重入的批次模式執行經審核的 Source Adapter |

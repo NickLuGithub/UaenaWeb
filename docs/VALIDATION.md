@@ -33,3 +33,15 @@ docker compose --profile test run --rm --build e2e node tests/verify-youtube.mjs
 - 用洛杉磯時區的 Chromium 驗證東京場依場館日期跨月。同日三場可展開、國旗可從本機載入，缺少有效代碼時顯示地球圖示。
 - 驗證年月跳轉、返回今日、兩種檢視共用條件、場次詳情、日期待公布區，以及 1280、768、390、320 px 版面的橫向尺寸。已目視查看桌面與手機深色版面。
 - Prisma 場館日期遷移已套用。公開 API 回傳 19 場正式場次，其中 10 場有獨立日期、開演時刻待公布。2027 年 3 月查詢回傳 4 場，暫用 DEMO 驗收資料已清理。
+
+## Next.js 與搜尋索引驗收
+
+驗收使用隔離的 Linux Compose 專案、獨立 PostgreSQL 資料卷與本機 Caddy 測試憑證。
+
+| 項目 | 結果 |
+| --- | --- |
+| 建置與回歸 | 正式 Docker 映像、開發疊加檔、TypeScript、Lint、12 項 Vitest 與 7 項 Playwright 驗收通過。 |
+| 原始 HTML | `curl` 取得公開頁正文、Metadata、Canonical、Open Graph、Twitter Card。未知路徑、無效識別值及下架詳情回傳 HTTP 404。 |
+| 場次與分享圖 | 曼谷與新加坡抽查通過。曼谷 Event 的時間為 `2027-01-16T19:00:00+07:00`，新加坡保留純日期 `2027-03-06`。兩場與兩篇正式新聞各有不同的 1200 × 630 PNG。Playwright 核對旗幟確實出現在 PNG。 |
+| Sitemap 與 robots | 正式模式包含 4 個主要頁面、19 場演出、3 篇新聞及 5 個應援頁，共 31 個 HTTPS 網址。測試資料由草稿到發布、修改、標為 DEMO 及下架，逐次核對 Sitemap、更新時間、詳情與圖片回應。 |
+| 權限與測試環境 | 後台與非索引環境均有 `noindex`。既有角色授權、Origin、CSRF、管理寫入、登出及稽核測試通過。 |

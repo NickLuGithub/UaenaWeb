@@ -43,3 +43,12 @@
 - [x] 完成月曆、日程摘要及本機旗幟
 - [x] 套用資料庫遷移，透過管理 API 補齊 10 場已核對的場館日期，回讀核對 10 筆操作紀錄
 - [x] 執行 Docker 建置、TypeScript、Lint、12 項單元測試與 5 項瀏覽器驗收
+
+## Next.js 與搜尋索引
+
+- [x] 在隔離的 Docker Compose 專案，以單一場次驗證 SSR、初始 Metadata、HTTP 404 與正式 CSP。
+- [x] 遷移公開頁至 App Router，沿用詳情網址、UI、Fastify API、Prisma 資料模型與管理驗證。
+- [x] 新增站點與藝人設定、Canonical、社群 Metadata、動態分享圖、Sitemap、robots、Event 與 Article 結構化資料。
+- [x] 完成 Linux Docker 映像建置、TypeScript、Lint 及 12 項單元測試。
+- [x] 完成 7 項 Playwright 驗收、正式索引模式的發布流程，以及使用本機受信測試憑證的 HTTPS 反向代理驗收。
+- [x] 修正地區譯名差異造成的月曆初始化重繪，加入香港場次的瀏覽器回歸測試。

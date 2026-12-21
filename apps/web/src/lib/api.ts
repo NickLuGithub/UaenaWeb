@@ -13,6 +13,9 @@ export async function api<T>(path: string, options: RequestInit = {}): Promise<T
   }
   return response.status === 204 ? undefined as T : response.json()
 }
+export function readApi<T>(path: string, signal?: AbortSignal) {
+  return api<T>(path, { signal })
+}
 export function params(values: Record<string, string | number | undefined>) {
   return new URLSearchParams(Object.entries(values).filter((entry): entry is [string, string | number] =>
     entry[1] !== undefined && entry[1] !== '').map(([key, value]) => [key, String(value)])).toString()

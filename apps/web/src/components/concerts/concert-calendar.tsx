@@ -26,10 +26,9 @@ function MonthJump({ month, onJump }: { month: string; onJump: (value: string) =
   </form>
 }
 
-export function ConcertCalendar({ month, onNavigate, events, pending }: {
-  month: string; onNavigate: (month: string) => void; events: ConcertItem[]; pending: boolean
+export function ConcertCalendar({ month, today, onNavigate, events, pending }: {
+  month: string; today: string; onNavigate: (month: string) => void; events: ConcertItem[]; pending: boolean
 }) {
-  const today = todayDate()
   const [selectedDate, selectDate] = useState<string>()
   const [preview, setPreview] = useState<ConcertItem>()
   const daySection = useRef<HTMLElement>(null)

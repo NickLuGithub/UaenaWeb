@@ -12,6 +12,10 @@ test('月曆共用篩選、同日多場、未公布日期及場館日期跨月',
   const headers = { origin, 'x-csrf-token': (await login.json()).csrfToken as string }
   const fixture = `月曆驗收 ${Date.now()}`
   const deletions: string[] = []
+  const hydrationErrors: string[] = []
+  page.on('pageerror', error => {
+    if (/hydration failed|minified React error #418/i.test(error.message)) hydrationErrors.push(error.message)
+  })
   async function create(resource: string, data: object) {
     const response = await request.post(`/api/v1/admin/${resource}`, { headers, data })
     expect(response.ok()).toBe(true)
@@ -24,6 +28,7 @@ test('月曆共用篩選、同日多場、未公布日期及場館日期跨月',
     const tourId = await create('tours', { title: fixture, isDemo: true })
     const tokyo = await create('venues', { name: fixture, city: '東京長城市名稱', country: 'JP', timeZone: 'Asia/Tokyo' })
     const taipei = await create('venues', { name: fixture, city: '臺北', country: 'TW', timeZone: 'Asia/Taipei' })
+    const hongKong = await create('venues', { name: fixture, city: '香港', country: 'HK', timeZone: 'Asia/Hong_Kong' })
     const unknown = await create('venues', { name: fixture, city: '地點待公布', country: 'ZZ', timeZone: 'UTC' })
     const common = { tourId, status: 'PUBLISHED', isDemo: true }
     const firstTitle = `${fixture} 跨月`
@@ -33,6 +38,7 @@ test('月曆共用篩選、同日多場、未公布日期及場館日期跨月',
     await create('concerts', { ...common, venueId: tokyo, title: `${fixture} 第二場`, localDate: '2091-03-01' })
     const third = await create('concerts', { ...common, venueId: taipei, title: `${fixture} 第三場`, localDate: '2091-03-01' })
     await create('concerts', { ...common, venueId: unknown, title: `${fixture} 未公布` })
+    await create('concerts', { ...common, venueId: hongKong, title: `${fixture} 香港場`, localDate: '2091-04-07' })
     await create('tickets', { concertId: third, name: '一般售票', status: 'OPEN' })
 
     const month = await request.get(`/api/v1/concerts?tourId=${tourId}&month=2091-03`)
@@ -79,6 +85,7 @@ test('月曆共用篩選、同日多場、未公布日期及場館日期跨月',
     await page.goBack()
 
     await page.getByLabel('國家或地區 · 全部國家').click()
+    await expect(page.getByRole('group', { name: '國家或地區', exact: true }).getByRole('button', { name: '香港' })).toBeVisible()
     await page.getByRole('group', { name: '國家或地區', exact: true }).getByRole('button', { name: /台灣|臺灣/ }).click()
     await expect(page.locator('#concert-month-agenda')).toBeVisible()
     await expect(day.getByRole('link')).toHaveCount(1)
@@ -110,6 +117,7 @@ test('月曆共用篩選、同日多場、未公布日期及場館日期跨月',
     await expect(selected.getByRole('heading', { name: `${fixture} 第三場` })).toBeVisible()
     await page.getByRole('button', { name: '返回今日' }).click()
     await expect(heading).toHaveText(`${today.year} 年 ${today.month} 月`)
+    expect(hydrationErrors).toEqual([])
   } finally {
     for (const path of deletions) {
       const response = await request.delete(path, { headers })

@@ -1,11 +1,10 @@
-import { useQuery } from '@tanstack/react-query'
+'use client'
+
 import { AlertCircle, ChevronRight, Maximize, Mic2, Minimize, Timer } from 'lucide-react'
 import { useState } from 'react'
-import { useParams } from 'react-router-dom'
-import type { ChantCue, ChantVersion, Song } from '@uaena/shared'
+import { artist, type ChantCue, type ChantVersion, type Song } from '@uaena/shared'
 import { BackLink, Badge, DataState, External, PageTitle } from '../components/common'
 import { Button } from '../components/ui/button'
-import { api } from '../lib/api'
 import { cueAt, seekSeconds, type Playback } from '../lib/chant'
 import { usePreferences } from '../lib/stores'
 import { cueTime } from '../lib/time'
@@ -60,22 +59,17 @@ function PracticePlayer({ version }: { version: ChantVersion }) {
     </section>
   </div>
 }
-export function Practice() {
-  const { songId } = useParams()
+export function Practice({ song, versions }: { song: Song; versions: ChantVersion[] }) {
   const [chosen, setChosen] = useState('')
-  const path = `/songs/${encodeURIComponent(songId ?? '')}`
-  const song = useQuery({ queryKey: ['song', songId], queryFn: ({ signal }) => api<Song>(path, { signal }) })
-  const versions = useQuery({ queryKey: ['versions', songId], queryFn: ({ signal }) => api<{ items: ChantVersion[] }>(`${path}/chants`, { signal }) })
-  const selected = versions.data?.items.find(item => item.id === chosen) ?? versions.data?.items[0]
+  const selected = versions.find(item => item.id === chosen) ?? versions[0]
   return <div className="container interior">
     <BackLink to="/fan-chant">返回應援歌曲</BackLink>
-    {song.data ? <PageTitle title={song.data.title}>{[song.data.koreanTitle, song.data.album?.title, 'IU'].filter(Boolean).join(' · ')}</PageTitle> :
-      <DataState loading={song.isPending} error={song.error} retry={() => void song.refetch()} />}
+    <PageTitle title={song.title}>{[song.koreanTitle, song.album?.title, artist.name].filter(Boolean).join(' · ')}</PageTitle>
     {selected ? <>
       <div className="filter-bar practice-filter"><label className="filter-select">應援版本<select value={selected.id} onChange={e => setChosen(e.target.value)}>
-        {versions.data?.items.map(item => <option key={item.id} value={item.id}>{item.name} · {item.songVideo.title}</option>)}
+        {versions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.songVideo.title}</option>)}
       </select></label>{selected.isDemo && <Badge kind="demo">DEMO · 原創示範提示</Badge>}</div>
       <PracticePlayer key={selected.id} version={selected} />
-    </> : <DataState loading={versions.isPending} error={versions.error} retry={() => void versions.refetch()} empty="此歌曲尚無已發布的應援版本" />}
+    </> : <DataState empty="此歌曲尚無已發布的應援版本" />}
   </div>
 }

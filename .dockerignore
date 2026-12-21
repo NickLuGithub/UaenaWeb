@@ -4,6 +4,10 @@
 **/node_modules
 **/.pnpm-store
 **/dist
+**/.next
+**/next-env.d.ts
+apps/web/public/flags
+apps/web/share-assets
 test-results
 playwright-report
 backups

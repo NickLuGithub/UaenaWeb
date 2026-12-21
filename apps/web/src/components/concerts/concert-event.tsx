@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { ArrowUpRight, ChevronRight, Info, MapPin, X } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 import { concertSaleLabels, type ConcertItem } from '@uaena/shared'
 import { countryLabel, formatTime } from '../../lib/time'
 import { calendarDateLabel } from '../../lib/calendar'
@@ -27,7 +27,7 @@ export function ConcertCalendarEvent({ event, onInfo }: { event: ConcertItem; on
   ].join('\n')
 
   return <div className="concert-calendar-event">
-    <Link to={`/concerts/${event.id}`} className="concert-calendar-event-link" title={tooltip} aria-label={event.title}>
+    <Link prefetch={false} href={`/concerts/${event.id}`} className="concert-calendar-event-link" title={tooltip} aria-label={event.title}>
       <span className="concert-calendar-event-city">
         <CountryFlag code={event.venue.country} /><strong>{event.venue.city}</strong>
       </span>
@@ -44,7 +44,7 @@ export function ConcertCalendarEvent({ event, onInfo }: { event: ConcertItem; on
 }
 
 export function ConcertAgendaRow({ event }: { event: ConcertItem }) {
-  return <Link to={`/concerts/${event.id}`} className="concert-agenda-row">
+  return <Link prefetch={false} href={`/concerts/${event.id}`} className="concert-agenda-row">
     <div className="concert-agenda-name">
       <div className="concert-agenda-location"><CountryFlag code={event.venue.country} />{event.venue.city}</div>
       <h3>{event.title}</h3>
@@ -83,7 +83,7 @@ export function ConcertEventDialog({ event, onClose }: { event: ConcertItem; onC
         : <p>{event.calendarDate ? `${calendarDateLabel(event.calendarDate)} · 開演時間待公布` : '演出日期待公布'}</p>}
       <div className="concert-dialog-actions">
         <SaleBadge status={event.saleStatus} />
-        <Button asChild><Link to={`/concerts/${event.id}`}>查看詳情<ArrowUpRight size={15} aria-hidden /></Link></Button>
+        <Button asChild><Link prefetch={false} href={`/concerts/${event.id}`}>查看詳情<ArrowUpRight size={15} aria-hidden /></Link></Button>
       </div>
     </article>
   </dialog>

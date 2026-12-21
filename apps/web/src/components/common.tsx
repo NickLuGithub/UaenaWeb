@@ -1,15 +1,17 @@
+'use client'
+
 import { AlertCircle, ArrowDownRight, ArrowRight, ChevronLeft, ChevronRight, Inbox, Search, Timer } from 'lucide-react'
-import { type ReactNode, useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
+import Link from 'next/link'
 import { Button } from './ui/button'
-import { formatTime, remaining } from '../lib/time'
+import { formatDate, formatTime, remaining } from '../lib/time'
 
 export function Badge({ children, kind = '' }: { children: ReactNode; kind?: string }) {
   return <span className={`badge ${kind}`}>{children}</span>
 }
 
 export function SectionTitle({ title, link, action = '查看全部', children }: { title: string; link?: string; action?: string; children?: ReactNode }) {
-  return <div className="section-heading"><div><h2>{title}</h2>{children}</div>{link && <Link className="text-link" to={link}>{action}<ArrowRight size={16} /></Link>}</div>
+  return <div className="section-heading"><div><h2>{title}</h2>{children}</div>{link && <Link className="text-link" href={link}>{action}<ArrowRight size={16} /></Link>}</div>
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
@@ -40,12 +42,22 @@ export function TimePair({ instant, timeZone }: { instant: string | null; timeZo
   if (!instant) return <span className="muted">尚未公布</span>
   return <dl className="time-pair">
     <div><dt>活動所在地 · {timeZone}</dt><dd><time dateTime={instant}>{formatTime(instant, timeZone)}</time></dd></div>
-    <div><dt>你的本地時間</dt><dd><time dateTime={instant}>{formatTime(instant)}</time></dd></div>
+    <div><dt>你的本地時間</dt><dd><LocalTime instant={instant} fallbackZone={timeZone} /></dd></div>
   </dl>
 }
 
-export function Countdown({ instant, compact = false }: { instant: string; compact?: boolean }) {
-  const [now, setNow] = useState(Date.now)
+function subscribeToClient() { return () => {} }
+
+export function LocalTime({ instant, fallbackZone = 'Asia/Taipei', dateOnly }: {
+  instant: string | null; fallbackZone?: string; dateOnly?: boolean
+}) {
+  const timeZone = useSyncExternalStore<string | undefined>(subscribeToClient, () => undefined, () => fallbackZone)
+  const text = (dateOnly ? formatDate : formatTime)(instant, timeZone)
+  return instant ? <time dateTime={instant}>{text}</time> : text
+}
+
+export function Countdown({ instant, compact = false, initialNow }: { instant: string; compact?: boolean; initialNow?: number }) {
+  const [now, setNow] = useState(() => initialNow ?? Date.now())
   useEffect(() => {
     const id = window.setInterval(() => setNow(Date.now()), 1000)
     return () => window.clearInterval(id)
@@ -58,7 +70,7 @@ export function Countdown({ instant, compact = false }: { instant: string; compa
 }
 
 export function BackLink({ to, children }: { to: string; children: ReactNode }) {
-  return <Link className="text-link back-link" to={to}><ChevronLeft size={17} />{children}</Link>
+  return <Link className="text-link back-link" href={to}><ChevronLeft size={17} />{children}</Link>
 }
 
 export function External({ href, children }: { href: string; children: ReactNode }) {

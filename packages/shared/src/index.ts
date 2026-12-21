@@ -1,3 +1,5 @@
+export { artist } from './artist'
+
 export const categories = {
   OFFICIAL: '官方公告', MUSIC: '音樂', CONCERT: '演唱會', DRAMA: '戲劇', OTHER: '其他活動',
 } as const
@@ -15,6 +17,7 @@ export type TicketSale = {
   id: string; name: string; platform: string | null; url: string | null
   startsAt: string | null; endsAt: string | null; priceMin: string | null; priceMax: string | null
   currency: string | null; status: keyof typeof ticketLabels
+  announcementSource?: string
 }
 export const concertSaleLabels = {
   UPCOMING: '尚未售票', OPEN: '售票中', ANNOUNCED: '已公布', SOLD_OUT: '已售完', CLOSED: '已結束', POSTPONED: '延期',

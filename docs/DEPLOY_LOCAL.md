@@ -26,7 +26,7 @@ docker compose --profile test run --rm --build check
 docker compose --profile test run --rm --build e2e
 ```
 
-開發版以 Vite 服務網頁並熱重載，API 透過 tsx 監看，使用相同 Gateway 與資料。首次準備 Linux 模組 Named Volume 後，日常編輯來源檔可直接 reload。變更依賴後，重建影像並更新對應開發模組 volume。端到端測試預設使用本機標準 Origin 和 DEMO 資料，並建立與刪除測試新聞。
+開發版以 Next.js 提供熱重載，API 透過 tsx 監看，使用相同 Gateway 與資料。變更依賴後重建容器。若 API 開發容器既有 Linux 模組 volume 仍包含舊依賴，更新對應的開發模組 volume。端到端測試預設在 Compose 網路內使用 `http://localhost:8080` 與 DEMO 種子，並在驗收後刪除測試資料。
 
 實際驗證 YouTube 時，到 `/fan-chant` 選 `Love wins all` 後在官方播放器按播放，觀察第一段亮起、暫停後停留、點列表跳轉及版本切換。如果影片權限、網路或瀏覽器攔截阻止播放，仍可用 Playwright 的 IFrame API 替身驗證事件、實際時間取樣和跳轉邏輯。
 
@@ -62,13 +62,30 @@ docker compose exec -T db psql -U uaena -d uaena_restore -c 'SELECT count(*) FRO
 
 ## 正式 HTTPS 疊加檔
 
-正式主機設定獨立的 `.env.prod`，其中包含 `SITE_ADDRESS`（已解析至主機的主網域）、`PUBLIC_ORIGIN=https://主網域`、管理員帳密、資料庫密碼及 `SEED_DEMO=false`。使用專屬 Compose 專案名稱以隔離正式資料。Caddy 需要到訪的 TCP 80／443 可用。
+正式主機設定獨立的 `.env.prod`，其中包含 `SITE_ADDRESS`（已解析至主機的主網域）、`PUBLIC_ORIGIN=https://主網域`、管理員帳密、資料庫密碼及 `SEED_DEMO=false`。準備接受搜尋索引時設定 `SITE_INDEXABLE=true`。這些設定在容器啟動時讀取，正式 Canonical、分享圖網址及 Sitemap 皆使用 `PUBLIC_ORIGIN`。使用專屬 Compose 專案名稱以隔離正式資料。Caddy 需要到訪的 TCP 80／443 可用。
 
 ```sh
 docker compose -p uaena-hub-prod --env-file .env.prod -f compose.yml -f compose.prod.yml up -d --build
 ```
 
 Docker Compose 2.17 會合併疊加檔的端口，因此正式疊加仍保留只有迴路位址的 8080 基底映射。使用正式域名的 Caddy 在 80／443 接收流量。
+
+## SEO 驗收
+
+透過 Gateway 檢查實際回應。下方詳情網址可從本機公開列表或 `/api/v1/concerts` 取得。
+
+```sh
+curl -fsS http://localhost:8080/news
+curl -fsS -A 'facebookexternalhit/1.1' http://localhost:8080/news/tour-guide-demo
+curl -sS -o /dev/null -w '%{http_code}\n' http://localhost:8080/news/seo-missing
+curl -si http://localhost:8080/admin
+curl -fsS http://localhost:8080/sitemap.xml
+curl -fsS http://localhost:8080/robots.txt
+```
+
+本機與開發預設回傳 `noindex`，Sitemap 為空。驗證正式索引模式時，建立專用 Compose 專案與隔離資料庫。測試服務的 `SEO_EXPECT_ORIGIN` 應與 web 容器的 HTTPS `PUBLIC_ORIGIN` 一致，web 同時設 `SITE_INDEXABLE=true`。此驗收會建立暫時性發布資料，請將 Gateway 綁定迴路位址。確認 Sitemap 只列所設定的 HTTPS 網域，並依發布、修改及下架即時更新。
+
+從舊版切換前保留既有前端映像及對應版本的 Compose／Caddy 設定。回復時一併使用該版本的前端映像與設定，保留 PostgreSQL 資料 volume。
 
 ## 演唱會月曆
 

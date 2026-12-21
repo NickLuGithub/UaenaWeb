@@ -1,7 +1,9 @@
+'use client'
+
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ArrowRight, ClipboardList, LockKeyhole, LogOut, Plus, Trash2 } from 'lucide-react'
 import { type FormEvent, useState } from 'react'
-import { Link, NavLink, useParams } from 'react-router-dom'
+import Link from 'next/link'
 import { publicationLabels, type Page, type SessionInfo } from '@uaena/shared'
 import { adminSchemas, isAdminResource, type AdminResource } from '@uaena/validation'
 import { ApiError, api } from '../lib/api'
@@ -161,8 +163,7 @@ function AuditPage() {
   </>
 }
 
-export function Admin() {
-  const { section = 'news' } = useParams()
+export function Admin({ section = 'news' }: { section?: string }) {
   const client = useQueryClient()
   const session = useQuery({
     queryKey: ['session'], retry: false,
@@ -179,14 +180,14 @@ export function Admin() {
     }
   })
   return <div className="admin-layout">
-    <header className="site-header"><div className="container header-content"><Brand /><div className="admin-header-actions"><Link to="/">公開網站</Link><ThemeToggle />
+    <header className="site-header"><div className="container header-content"><Brand /><div className="admin-header-actions"><Link href="/">公開網站</Link><ThemeToggle />
       {session.data && <Button variant="outline" onClick={() => logout.mutate()} disabled={logout.isPending}><LogOut size={16} />登出</Button>}</div>
     </div></header>
     {errorText(logout.error)}
     {session.isPending || session.error ? <div className="container interior"><DataState loading={session.isPending} error={session.error} retry={() => void session.refetch()} /></div>
       : session.data ? <div className="container admin-grid"><aside className="admin-nav"><h2><ClipboardList size={20} />內容管理</h2><nav aria-label="管理功能">
-        {Object.entries(adminConfig).map(([key, config]) => <NavLink key={key} to={`/admin/${key}`} className={({ isActive }) => isActive || key === section ? 'active' : ''}>{config.label}</NavLink>)}
-        <NavLink to="/admin/audit">操作紀錄</NavLink></nav></aside>
+        {Object.entries(adminConfig).map(([key, config]) => <Link prefetch={false} key={key} href={`/admin/${key}`} className={key === section ? 'active' : undefined} aria-current={key === section ? 'page' : undefined}>{config.label}</Link>)}
+        <Link prefetch={false} href="/admin/audit" className={section === 'audit' ? 'active' : undefined} aria-current={section === 'audit' ? 'page' : undefined}>操作紀錄</Link></nav></aside>
         <main className="admin-main">{section === 'audit' ? <AuditPage /> : isAdminResource(section) ? <AdminResourcePage resource={section} key={section} csrf={session.data.csrfToken} /> : <DataState empty="找不到這個管理功能" />}</main>
       </div> : <Login onLogin={loggedIn => client.setQueryData(['session'], loggedIn)} />}
   </div>

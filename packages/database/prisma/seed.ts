@@ -1,16 +1,18 @@
+import { artist } from '@uaena/shared'
 import { db } from '../src/index'
 
 async function seed() {
-  const artist = await db.artist.upsert({ where: { slug: 'iu' }, update: {}, create: { slug: 'iu', name: 'IU' } })
+  const profile = { slug: artist.slug, name: artist.name }
+  const row = await db.artist.upsert({ where: { slug: artist.slug }, update: {}, create: profile })
   if (process.env.SEED_DEMO !== 'true') return
   await db.$transaction(async tx => {
-    const artistId = artist.id
+    const artistId = row.id
     const claimed = await tx.artist.updateMany({
       where: { id: artistId, demoSeededAt: null },
       data: { demoSeededAt: new Date() }
     })
     if (claimed.count === 0) return
-    const sourceUrl = 'https://www.youtube.com/@dlwlrma'
+    const sourceUrl = artist.officialYouTube
     const source = await tx.newsSource.create({ data: { artistId, url: sourceUrl, name: '이지금 · IU Official' } })
     const mvUrl = 'https://www.youtube.com/watch?v=JleoAppaxi0'
     await tx.news.createMany({ data: [

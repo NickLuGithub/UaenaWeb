@@ -31,7 +31,7 @@ docker compose down
 
 | 路徑 | 用途 |
 | --- | --- |
-| `apps/web` | React 公開站、應援播放器與管理後台 |
+| `apps/web` | Next.js 公開站與 SEO、React 應援播放器與管理後台 |
 | `apps/api` | Fastify REST API、身分驗證、Swagger |
 | `apps/worker` | 資料來源介面、背景服務與工作階段清理 |
 | `packages/database` | Prisma Schema、Migration、Seed |

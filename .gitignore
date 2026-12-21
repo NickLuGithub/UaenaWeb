@@ -3,6 +3,10 @@
 !.env.example
 node_modules/
 dist/
+.next/
+next-env.d.ts
+apps/web/public/flags/
+apps/web/share-assets/
 playwright-report/
 test-results/
 backups/

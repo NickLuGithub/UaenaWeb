@@ -44,11 +44,15 @@ services:
     restart: unless-stopped
   web:
     build: { context: ., target: web }
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:8080}
+      INTERNAL_API_ORIGIN: http://api:3000
+      SITE_INDEXABLE: ${SITE_INDEXABLE:-false}
     depends_on:
       api: { condition: service_healthy }
     networks: [edge]
     healthcheck:
-      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/health"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 5s
       timeout: 3s
       retries: 20

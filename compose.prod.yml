@@ -7,6 +7,10 @@ services:
     environment:
       PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the HTTPS public origin}
       REQUIRE_HTTPS: "true"
+  web:
+    environment:
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:?Set the HTTPS public origin}
+      REQUIRE_HTTPS: "true"
   gateway:
     environment:
       SITE_ADDRESS: ${SITE_ADDRESS:?Set the public HTTPS hostname}

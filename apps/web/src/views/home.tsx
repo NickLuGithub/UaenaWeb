@@ -1,19 +1,21 @@
+'use client'
+
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, CalendarDays, ChevronRight, Heart, MapPin, Mic2, Music2, Play, Radio, Sparkles, Ticket, Youtube } from 'lucide-react'
-import { motion, useReducedMotion } from 'motion/react'
 import { useState, type ReactNode } from 'react'
-import { Link } from 'react-router-dom'
-import { categories, concertSaleLabels, type ConcertItem, type HomeData, type NewsItem, type Song, type Video } from '@uaena/shared'
-import { api } from '../lib/api'
-import { formatDate, formatTime } from '../lib/time'
+import Link from 'next/link'
+import { artist, categories, concertSaleLabels, type ConcertItem, type NewsItem, type Song, type Video } from '@uaena/shared'
+import { readApi } from '../lib/api'
+import { readHome } from '../lib/read-queries'
+import { formatTime } from '../lib/time'
 import { calendarDateLabel } from '../lib/calendar'
-import { Badge, Countdown, DataState, External, SectionTitle } from '../components/common'
+import { Badge, Countdown, DataState, External, LocalTime, SectionTitle } from '../components/common'
 import { Button } from '../components/ui/button'
 
 export function NewsRow({ item }: { item: NewsItem }) {
-  return <Link className="news-row" to={`/news/${item.slug}`}>
+  return <Link prefetch={false} className="news-row" href={`/news/${item.slug}`}>
     <span className={`news-icon category-${item.category.toLowerCase()}`}>{item.category === 'MUSIC' ? <Music2 size={19} /> : item.category === 'CONCERT' ? <CalendarDays size={19} /> : <Radio size={19} />}</span>
-    <div className="news-row-body"><div className="item-meta"><span>{categories[item.category]}</span><span className="meta-dot" /><time dateTime={item.publishedAt ?? undefined}>{formatDate(item.publishedAt)}</time>{item.isDemo && <Badge kind="demo">DEMO</Badge>}</div>
+    <div className="news-row-body"><div className="item-meta"><span>{categories[item.category]}</span><span className="meta-dot" /><LocalTime instant={item.publishedAt} dateOnly />{item.isDemo && <Badge kind="demo">DEMO</Badge>}</div>
       <h3>{item.title}</h3><p>{item.summary}</p>
     </div>
     <ChevronRight size={18} className="row-arrow" />
@@ -22,7 +24,7 @@ export function NewsRow({ item }: { item: NewsItem }) {
 
 export function ConcertCard({ item, showSaleStatus = false }: { item: ConcertItem; showSaleStatus?: boolean }) {
   const demo = item.isDemo || item.tour.isDemo
-  return <Link className="concert-card" to={`/concerts/${item.id}`}>
+  return <Link prefetch={false} className="concert-card" href={`/concerts/${item.id}`}>
     <span className="feature-icon"><MapPin size={19} /></span>
     <div><div className="item-meta">{item.tour.title}{demo && <Badge kind="demo">DEMO</Badge>}</div><h3>{item.title}</h3>
       <p>{item.venue.name} · {item.venue.city}</p>
@@ -36,9 +38,9 @@ export function ConcertCard({ item, showSaleStatus = false }: { item: ConcertIte
 }
 
 export function SongCard({ song, index = 0 }: { song: Song; index?: number }) {
-  return <Link className="song-card" to={`/fan-chant/${song.id}`}>
+  return <Link prefetch={false} className="song-card" href={`/fan-chant/${song.id}`}>
     <span className={`song-icon song-tone-${index % 3}`}><Music2 size={25} /></span>
-    <div><h3>{song.title}</h3><p>{[song.koreanTitle, song.album?.title].filter(Boolean).join(' · ') || 'IU'}</p></div>
+    <div><h3>{song.title}</h3><p>{[song.koreanTitle, song.album?.title].filter(Boolean).join(' · ') || artist.name}</p></div>
     <span className="play-icon"><Play size={16} /></span>
   </Link>
 }
@@ -49,37 +51,36 @@ function VideoFeature({ video }: { video: Video }) {
     {playing
       ? <iframe title={video.title} src={`https://www.youtube.com/embed/${video.youtubeId}?autoplay=1`} allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowFullScreen />
       : <button className="video-preview" onClick={() => setPlaying(true)} aria-label={`播放 ${video.title}`}><span><Play size={25} fill="currentColor" /></span></button>}
-    <div className="video-caption"><div><h3>{video.title}</h3><p>IU · {formatDate(video.publishedAt)}</p></div><External href={`https://www.youtube.com/watch?v=${video.youtubeId}`}>YouTube</External></div>
+    <div className="video-caption"><div><h3>{video.title}</h3><p>{artist.name} · <LocalTime instant={video.publishedAt} dateOnly /></p></div><External href={`https://www.youtube.com/watch?v=${video.youtubeId}`}>YouTube</External></div>
   </article>
 }
 
-export function Home() {
-  const motionReduced = useReducedMotion()
-  const home = useQuery({ queryKey: ['home'], queryFn: ({ signal }) => api<HomeData>('/home', { signal }), refetchInterval: 60_000 })
+export function Home({ now }: { now: number }) {
+  const home = useQuery({ ...readHome(readApi), refetchInterval: 60_000 })
   const data = home.data
   function state(content: ReactNode, empty: string) {
     return content || <DataState loading={home.isPending} error={home.error} retry={() => void home.refetch()} empty={empty} />
   }
   return <div className="container home">
     <section className="hero" aria-labelledby="hero-title">
-      <motion.div className="hero-content" initial={motionReduced ? false : { opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}>
+      <div className="hero-content">
         <div className="hero-kicker"><Sparkles size={14} /> 給每一位 UAENA</div>
-        <h1 id="hero-title">與 IU 一起<span>發光</span></h1>
+        <h1 id="hero-title">與 {artist.name} 一起<span>發光</span></h1>
         <p>收藏每一份消息，期待下一次相見。<br />從舞台到耳機，讓我們一起唱出應援。</p>
         <div className="hero-actions">
-          <Button asChild className="hero-primary"><Link to="/fan-chant"><Mic2 size={18} />開始應援練習<ArrowRight size={16} /></Link></Button>
-          <Button asChild variant="outline" className="hero-secondary"><Link to="/concerts"><CalendarDays size={18} />探索巡迴演唱會</Link></Button>
+          <Button asChild className="hero-primary"><Link prefetch={false} href="/fan-chant"><Mic2 size={18} />開始應援練習<ArrowRight size={16} /></Link></Button>
+          <Button asChild variant="outline" className="hero-secondary"><Link prefetch={false} href="/concerts"><CalendarDays size={18} />探索巡迴演唱會</Link></Button>
         </div>
-      </motion.div>
+      </div>
       <span className="hero-credit"><span /> 原創舞台示意</span>
     </section>
     <section className="ticket-feature" aria-labelledby="next-ticket">
       <div className="ticket-copy"><span className="feature-icon ticket-icon"><Ticket size={24} /></span><div><p className="eyebrow" id="next-ticket">下一場售票倒數</p>
         {data?.nextSale ? <h2>{data.nextSale.concert.title} · {data.nextSale.ticket.name} <Badge kind={data.nextSale.concert.isDemo || data.nextSale.concert.tour.isDemo ? 'demo' : ''}>{data.nextSale.concert.isDemo || data.nextSale.concert.tour.isDemo ? 'DEMO' : '即將售票'}</Badge></h2> : <h2>{home.isPending ? '載入售票資料…' : home.error ? '暫時無法載入' : '目前沒有即將開始的售票'}</h2>}
         {data?.nextSale && <p className="ticket-date">{formatTime(data.nextSale.ticket.startsAt, data.nextSale.concert.venue.timeZone)} · {data.nextSale.concert.venue.city}時間</p>}</div></div>
-      {data?.nextSale?.ticket.startsAt && <Countdown instant={data.nextSale.ticket.startsAt} compact />}
+      {data?.nextSale?.ticket.startsAt && <Countdown instant={data.nextSale.ticket.startsAt} initialNow={now} compact />}
       {home.error && <Button variant="outline" onClick={() => void home.refetch()}>重新載入</Button>}
-      <Link className="text-link ticket-link" to={data?.nextSale ? `/concerts/${data.nextSale.concert.id}` : '/concerts'}>場次詳情 <ArrowRight size={16} /></Link>
+      <Link prefetch={false} className="text-link ticket-link" href={data?.nextSale ? `/concerts/${data.nextSale.concert.id}` : '/concerts'}>場次詳情 <ArrowRight size={16} /></Link>
     </section>
     <div className="home-grid">
       <section><SectionTitle title="最新消息" link="/news" />

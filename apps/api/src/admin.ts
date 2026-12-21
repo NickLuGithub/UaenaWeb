@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify'
 import type { Prisma } from '@prisma/client'
 import { db } from '@uaena/database'
+import { artist } from '@uaena/shared'
 import { adminSchemas, id, isAdminResource, paging, validCueOrder, type AdminResource } from '@uaena/validation'
 import { z } from 'zod'
 import { assertCsrf, readSession } from './auth'
@@ -11,11 +12,12 @@ const tables = {
   tickets: 'ticketSale', albums: 'album', songs: 'song', videos: 'songVideo', versions: 'chantVersion', cues: 'chantCue',
 } as const
 const artistOwned = new Set<AdminResource>(['sources', 'news', 'tours', 'venues', 'concerts', 'albums', 'songs'])
+const artistFilter = { artist: { slug: artist.slug } }
 const artistScope: Partial<Record<AdminResource, object>> = {
-  tickets: { concert: { artist: { slug: 'iu' } } },
-  videos: { song: { artist: { slug: 'iu' } } },
-  versions: { songVideo: { song: { artist: { slug: 'iu' } } } },
-  cues: { version: { songVideo: { song: { artist: { slug: 'iu' } } } } },
+  tickets: { concert: artistFilter },
+  videos: { song: artistFilter },
+  versions: { songVideo: { song: artistFilter } },
+  cues: { version: { songVideo: { song: artistFilter } } },
 }
 type RecordRow = { id: string; [key: string]: unknown }
 type AdminDelegate = {
@@ -27,7 +29,7 @@ type AdminDelegate = {
   delete(args: { where: { id: string } }): Promise<RecordRow>
 }
 const table = (tx: Prisma.TransactionClient, name: AdminResource) => tx[tables[name]] as unknown as AdminDelegate
-const scope = (name: AdminResource) => artistScope[name] ?? { artist: { slug: 'iu' } }
+const scope = (name: AdminResource) => artistScope[name] ?? artistFilter
 const references: Partial<Record<AdminResource, Record<string, AdminResource>>> = {
   news: { sourceId: 'sources' }, concerts: { tourId: 'tours', venueId: 'venues' },
   tickets: { concertId: 'concerts' }, songs: { albumId: 'albums' }, videos: { songId: 'songs' },
@@ -130,7 +132,7 @@ async function write(params: unknown, body: unknown, userId: string) {
       }
     }
     if (!recordId && artistOwned.has(resource)) {
-      fields.artistId = (await tx.artist.findUniqueOrThrow({ where: { slug: 'iu' }, select: { id: true } })).id
+      fields.artistId = (await tx.artist.findUniqueOrThrow({ where: { slug: artist.slug }, select: { id: true } })).id
     }
     const saved = recordId ? await delegate.update({ where: { id: recordId }, data: fields }) : await delegate.create({ data: fields })
     await tx.auditLog.create({ data: { userId, action: recordId ? 'UPDATE' : 'CREATE', resource, recordId: saved.id } })

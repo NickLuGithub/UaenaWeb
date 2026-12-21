@@ -18,25 +18,19 @@ services:
     build: { target: tooling }
     volumes:
       - ./apps/web/src:/workspace/apps/web/src:ro
-      - ./apps/web/public:/workspace/apps/web/public:ro
-      - ./apps/web/index.html:/workspace/apps/web/index.html:ro
-      - ./apps/web/vite.config.ts:/workspace/apps/web/vite.config.ts:ro
+      - ./apps/web/public/images:/workspace/apps/web/public/images:ro
+      - ./apps/web/next.config.mjs:/workspace/apps/web/next.config.mjs:ro
+      - ./apps/web/postcss.config.mjs:/workspace/apps/web/postcss.config.mjs:ro
       - ./packages/shared/src:/workspace/packages/shared/src:ro
       - ./packages/validation/src:/workspace/packages/validation/src:ro
-      - dev-node-modules:/workspace/node_modules
-      - dev-web-modules:/workspace/apps/web/node_modules
-      - dev-validation-modules:/workspace/packages/validation/node_modules
     command: ["pnpm", "--filter", "@uaena/web", "dev"]
-    healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5173').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
-  gateway:
     environment:
-      WEB_UPSTREAM: web:5173
-    volumes:
-      - ./infrastructure/gateway/Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      NODE_ENV: development
+      SITE_INDEXABLE: "false"
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
 volumes:
   dev-node-modules:
-  dev-web-modules:
   dev-api-modules:
   dev-db-modules:
   dev-validation-modules:

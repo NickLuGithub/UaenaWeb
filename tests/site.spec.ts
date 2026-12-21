@@ -75,18 +75,6 @@ test('使用可控制的 YouTube IFrame API 替身驗證同步、暫停、緩衝
     }};
     window.onYouTubeIframeAPIReady();
   ` }))
-  await page.route('**/api/v1/songs/*/chants', async route => {
-    const response = await route.fetch()
-    const versions = await response.json()
-    if (versions.items.length === 1) {
-      const original = versions.items[0]
-      versions.items.push({
-        ...original, id: 'alternate-demo-version', name: '切換版本測試',
-        songVideo: { ...original.songVideo, youtubeId: 'DEMOfixture' },
-      })
-    }
-    await route.fulfill({ response, json: versions })
-  })
   await page.goto('/fan-chant')
   await page.getByRole('heading', { name: 'Love wins all', exact: true }).click()
   await expect(page.getByText('準備播放')).toBeVisible()
@@ -104,7 +92,7 @@ test('使用可控制的 YouTube IFrame API 替身驗證同步、暫停、緩衝
   await page.evaluate(() => Reflect.get(window, 'playerFixture').set(13.2, 0))
   await expect(page.getByText('練習完成')).toBeVisible()
   await page.evaluate(() => Reflect.get(window, 'playerFixture').error(101))
-  await expect(page.getByRole('alert')).toContainText('101')
+  await expect(page.getByRole('main').getByRole('alert')).toContainText('101')
   await page.getByLabel('應援版本').selectOption({ index: 1 })
   await expect(page.getByText('準備播放')).toBeVisible()
 })

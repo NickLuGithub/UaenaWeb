@@ -10,6 +10,7 @@
 | `GET /concert-filters`、`GET /concert-tours` | 已發布場次的國家、城市與巡演選項 |
 | `GET /songs`、`GET /songs/:id` | 歌曲列表與詳情。列表接受 `q`、`albumId` |
 | `GET /songs/:id/chants`、`GET /albums` | 已發布應援版本與公開專輯選項 |
+| `GET /seo/urls` | Sitemap 使用的正式公開詳情路徑，以及可判定的內容更新時間 |
 | `POST /auth/login` | 驗證電子郵件及密碼，回傳管理員與 CSRF 權杖 |
 | `GET /auth/me` | 讀取目前管理員與 CSRF 權杖 |
 | `POST /auth/logout` | 撤銷目前工作階段 |
@@ -24,6 +25,8 @@
 `month=YYYY-MM` 依場館當地日期篩選。`schedule=undated` 查詢日期仍待公布的場次。兩個參數分開使用。列表與月曆共用國家、城市、巡演、關鍵字和售票狀態。關鍵字涵蓋場次標題、巡演名稱、城市及場館。
 
 公開場次的 `calendarDate` 是實際要顯示的場館日期。已公布開演時間時由 `startsAt` 及場館時區換算。只公布日期時使用 `localDate`，格式為 `YYYY-MM-DD`。兩個欄位都缺少時，`calendarDate` 回傳 null。
+
+場次詳情的售票紀錄可帶有 `announcementSource`，代表該售票時程有公告佐證。Sitemap 的公開路徑清單排除 DEMO、草稿與待審核內容。應援頁須有至少一個已發布的正式版本才列入。
 
 `saleStatus` 可為 `UPCOMING`、`OPEN`、`ANNOUNCED`、`SOLD_OUT`、`CLOSED` 或 `POSTPONED`。整場狀態由售票階段和時段計算。有任何階段開賣時顯示售票中。已達公告開賣時間且缺少截止時間或明確販售狀態時，顯示已公布。
 

@@ -1,77 +1,41 @@
+'use client'
+
 import { useQuery } from '@tanstack/react-query'
 import { CalendarDays, LayoutList } from 'lucide-react'
-import { useSearchParams } from 'react-router-dom'
-import { concertSaleLabels, type ConcertFilterOptions, type ConcertItem, type Page } from '@uaena/shared'
-import { api, params } from '../lib/api'
-import { todayDate, validMonth } from '../lib/calendar'
+import { useSyncExternalStore } from 'react'
+import { concertSaleLabels } from '@uaena/shared'
+import { readApi } from '../lib/api'
+import { todayDate } from '../lib/calendar'
+import { concertOptions, concertQueries, pageNumber } from '../lib/read-queries'
+import { useSearch } from '../lib/use-search'
 import { ConcertCalendar } from '../components/concerts/concert-calendar'
 import { ConcertAgendaRow } from '../components/concerts/concert-event'
 import { CountryFilter } from '../components/concerts/country-filter'
 import { DataState, PageTitle, Pagination, SearchBox } from '../components/common'
 import { ConcertCard } from './home'
-import './concerts.css'
 
-async function fetchConcertPages(filter: string, signal: AbortSignal) {
-  const url = new URLSearchParams(filter)
-  url.set('limit', '50')
-  const events: ConcertItem[] = []
-  for (let page = 1; page <= 10000; page += 1) {
-    url.set('page', String(page))
-    const result = await api<Page<ConcertItem>>(`/concerts?${url}`, { signal })
-    events.push(...result.items)
-    if (!result.items.length || events.length >= result.total) break
-  }
-  return events
-}
+function subscribeToDate() { return () => {} }
 
-export function ConcertList() {
-  const [search, setSearch] = useSearchParams()
-  const view = search.get('view') === 'list' ? 'list' : 'calendar'
-  const requestedMonth = search.get('month') ?? ''
-  const month = validMonth(requestedMonth) ? requestedMonth : todayDate().slice(0, 7)
-  const q = search.get('q') ?? ''
-  const country = search.get('country') ?? ''
-  const city = search.get('city') ?? ''
-  const tourId = search.get('tourId') ?? ''
-  const saleStatus = search.get('saleStatus') ?? ''
-  const page = Math.max(1, Math.min(10000, Math.trunc(Number(search.get('page'))) || 1))
-  const filters = { country, city, q, tourId, saleStatus }
+export function ConcertList({ initialDate }: { initialDate: string }) {
+  const { search, changeSearch } = useSearch()
+  const today = useSyncExternalStore(subscribeToDate, todayDate, () => initialDate)
+  const queries = concertQueries(readApi, search, today)
+  const { view, month, filters: { q, country, city, tourId, saleStatus } } = queries
+  const page = pageNumber(search)
 
   function update(key: string, value: string) {
-    setSearch(previous => {
-      const next = new URLSearchParams(previous)
+    changeSearch(next => {
       if (!['view', 'month', 'page'].includes(key)) next.delete('page')
       if (key === 'country') next.delete('city')
       if (value) next.set(key, value)
       else next.delete(key)
-      return next
-    }, { replace: key === 'q' })
+    }, key === 'q')
   }
 
-  const options = useQuery({
-    queryKey: ['concert-filter-options'], queryFn: async ({ signal }) => {
-      const [locations, tours] = await Promise.all([
-        api<ConcertFilterOptions['locations']>('/concert-filters', { signal }),
-        api<ConcertFilterOptions['tours']>('/concert-tours', { signal }),
-      ])
-      return { locations, tours }
-    },
-  })
-  const listFilter = params({ ...filters, page })
-  const monthFilter = params({ ...filters, month })
-  const undatedFilter = params({ ...filters, schedule: 'undated' })
-  const list = useQuery({
-    queryKey: ['concerts', listFilter], enabled: view === 'list', refetchInterval: 60_000,
-    queryFn: ({ signal }) => api<Page<ConcertItem>>(`/concerts?${listFilter}`, { signal }),
-  })
-  const calendar = useQuery({
-    queryKey: ['concert-calendar', monthFilter], enabled: view === 'calendar', refetchInterval: 60_000,
-    queryFn: ({ signal }) => fetchConcertPages(monthFilter, signal),
-  })
-  const undated = useQuery({
-    queryKey: ['concert-undated', undatedFilter], enabled: view === 'calendar', refetchInterval: 60_000,
-    queryFn: ({ signal }) => fetchConcertPages(undatedFilter, signal),
-  })
+  const options = useQuery(concertOptions(readApi))
+  const list = useQuery({ ...queries.list, enabled: view === 'list', refetchInterval: 60_000 })
+  const calendar = useQuery({ ...queries.calendar, enabled: view === 'calendar', refetchInterval: 60_000 })
+  const undated = useQuery({ ...queries.undated, enabled: view === 'calendar', refetchInterval: 60_000 })
   const countries = [...new Set(options.data?.locations.map(location => location.country) ?? [])]
   const cities = [...new Set(options.data?.locations.filter(location => !country || location.country === country).map(location => location.city) ?? [])]
 
@@ -105,7 +69,7 @@ export function ConcertList() {
     {options.error && <DataState error={options.error} retry={() => void options.refetch()} />}
     {view === 'calendar' ? <>
       {calendar.error && <DataState error={calendar.error} retry={() => void calendar.refetch()} />}
-      <ConcertCalendar month={month} onNavigate={value => update('month', value)}
+      <ConcertCalendar month={month} today={today} onNavigate={value => update('month', value)}
         events={calendar.data ?? []} pending={calendar.isPending} />
       {undated.error && <DataState error={undated.error} retry={() => void undated.refetch()} />}
       {Boolean(undated.data?.length) && <section className="concert-agenda-section" aria-labelledby="concert-undated-heading">

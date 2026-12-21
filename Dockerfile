@@ -17,12 +17,22 @@ COPY packages/validation/package.json packages/validation/
 COPY packages/storage/package.json packages/storage/
 RUN pnpm install --frozen-lockfile
 
+FROM python:3.11-slim-bookworm AS share-font
+RUN apt-get update && apt-get install -y --no-install-recommends fonts-noto-cjk \
+    && pip install --no-cache-dir fonttools==4.58.0 \
+    && mkdir /share-assets \
+    && python3 -c "from fontTools.ttLib import TTFont; TTFont('/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc', fontNumber=3).save('/share-assets/NotoSansCJKtc-Regular.otf')" \
+    && cp /usr/share/doc/fonts-noto-cjk/copyright /share-assets/noto-sans-cjk.txt \
+    && rm -rf /var/lib/apt/lists/*
+
 FROM dependencies AS project
 COPY . .
+COPY --from=share-font /share-assets/NotoSansCJKtc-Regular.otf ./apps/web/share-assets/
+COPY --from=share-font /share-assets/noto-sans-cjk.txt ./apps/web/public/licenses/
 RUN pnpm --filter @uaena/database generate
 
 FROM project AS build
-RUN pnpm build
+RUN pnpm --filter @uaena/api build
 
 FROM base AS api
 ENV NODE_ENV=production
@@ -36,9 +46,19 @@ FROM project AS tooling
 RUN chown -R node:node /workspace
 USER node
 
-FROM nginxinc/nginx-unprivileged:1.28-alpine AS web
-COPY infrastructure/gateway/nginx.conf /etc/nginx/conf.d/default.conf
-COPY --from=build /workspace/apps/web/dist /usr/share/nginx/html
+FROM project AS next-build
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN pnpm --filter @uaena/web build
+
+FROM node:22-bookworm-slim AS web
+WORKDIR /workspace
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 HOSTNAME=0.0.0.0 PORT=8080
+COPY --from=next-build --chown=node:node /workspace/apps/web/.next/standalone ./
+COPY --from=next-build --chown=node:node /workspace/apps/web/.next/static ./apps/web/.next/static
+COPY --from=next-build --chown=node:node /workspace/apps/web/public ./apps/web/public
+COPY --from=next-build --chown=node:node /workspace/apps/web/share-assets ./apps/web/share-assets
+USER node
+CMD ["node", "apps/web/server.js"]
 
 FROM dependencies AS browser
 RUN pnpm exec playwright install --with-deps chromium \
