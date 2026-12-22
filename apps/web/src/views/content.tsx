@@ -24,7 +24,7 @@ export function NewsList() {
   const q = search.get('q') ?? ''
   const category = search.get('category') ?? ''
   const result = useQuery(newsQuery(readApi, search))
-  return <div className="container interior">
+  return <div className="container interior editorial-page">
     <PageTitle title="最新消息">追蹤 {artist.name} 的官方公告、音樂與活動消息。</PageTitle>
     <div className="filter-bar">
       <SearchBox label="搜尋新聞關鍵字" value={q} onChange={value => update('q', value)} />
@@ -42,7 +42,7 @@ export function SongList() {
   const albumId = search.get('albumId') ?? ''
   const albums = useQuery(albumQuery(readApi))
   const result = useQuery(songQuery(readApi, search))
-  return <div className="container interior">
+  return <div className="container interior track-page">
     <PageTitle title="應援練習">選一首喜歡的歌，跟著影片掌握開口的時機。</PageTitle>
     <div className="filter-bar">
       <SearchBox value={q} onChange={value => update('q', value)} label="搜尋歌曲或專輯" />
@@ -51,7 +51,7 @@ export function SongList() {
       </select></label>
     </div>
     {albums.error && <DataState error={albums.error} retry={() => void albums.refetch()} />}
-    {result.data?.items.length ? <div className="card-grid">{result.data.items.map((song, index) => <SongCard key={song.id} song={song} index={index} />)}</div> : <DataState loading={result.isPending} error={result.error} retry={() => void result.refetch()} empty="找不到符合條件的歌曲" />}
+    {result.data?.items.length ? <div className="card-grid">{result.data.items.map(song => <SongCard key={song.id} song={song} />)}</div> : <DataState loading={result.isPending} error={result.error} retry={() => void result.refetch()} empty="找不到符合條件的歌曲" />}
     {result.data && <Pagination page={page} total={result.data.total} limit={result.data.limit} go={go} />}
   </div>
 }

@@ -6,7 +6,9 @@ dist/
 .next/
 next-env.d.ts
 apps/web/public/flags/
+apps/web/public/licenses/lucide.txt
 apps/web/share-assets/
+assets/archive/
 playwright-report/
 test-results/
 backups/

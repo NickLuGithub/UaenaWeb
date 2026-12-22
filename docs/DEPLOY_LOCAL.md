@@ -90,3 +90,17 @@ curl -fsS http://localhost:8080/robots.txt
 ## 演唱會月曆
 
 `/concerts` 預設開啟本月月曆，可用 `?view=list` 直接開啟列表，或使用 `?month=YYYY-MM` 分享指定月份。切換檢視時會保留現有篩選條件。旗幟由網站提供本機 SVG。[flag-icons 7.9.0 授權](https://github.com/lipis/flag-icons/blob/v7.9.0/LICENSE)
+
+## 媒體保存與驗收
+
+API 將圖片寫入具名 volume `media-data`，PostgreSQL volume 保留授權、審核與位置資料。重建 API、一般停止及重啟均保留兩個 volume。備份及還原需一併保留媒體 volume 和 PostgreSQL dump。預設備份服務只匯出 PostgreSQL。
+
+含上傳測試的驗收使用隔離的 Compose 專案，會留下停用的小型測試圖。以下指令以本機預設 `PUBLIC_ORIGIN=http://localhost:8080` 為例。測試容器與 Gateway 共用網路，主機映射另用 8180。
+
+```sh
+GATEWAY_PORT=8180 SEED_DEMO=true docker compose -p uaena-media-validation up -d --build
+GATEWAY_PORT=8180 docker compose -p uaena-media-validation --profile test run --rm --build -e MEDIA_E2E=1 e2e
+GATEWAY_PORT=8180 docker compose -p uaena-media-validation up -d --no-deps --force-recreate api
+GATEWAY_PORT=8180 docker compose -p uaena-media-validation --profile test run --rm -e MEDIA_PERSISTENCE=1 e2e pnpm exec playwright test tests/media.spec.ts
+GATEWAY_PORT=8180 docker compose -p uaena-media-validation down
+```

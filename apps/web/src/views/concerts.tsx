@@ -78,7 +78,7 @@ export function ConcertList({ initialDate }: { initialDate: string }) {
       </section>}
     </> : <>
       {list.data?.items.length ? <div className="card-grid">
-        {list.data.items.map(item => <ConcertCard key={item.id} item={item} showSaleStatus />)}
+        {list.data.items.map(item => <ConcertCard key={item.id} item={item} />)}
       </div> : <DataState loading={list.isPending} error={list.error} retry={() => void list.refetch()} empty="找不到符合條件的場次" />}
       {list.data && <Pagination page={page} total={list.data.total} limit={list.data.limit} go={value => update('page', String(value))} />}
     </>}

@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "esbuild src/index.ts src/init-admin.ts --outdir=dist --bundle --platform=node --format=esm --external:fastify --external:@fastify/* --external:@prisma/client --external:zod"
+    "build": "esbuild src/index.ts src/init-admin.ts --outdir=dist --bundle --platform=node --format=esm --external:fastify --external:@fastify/* --external:@prisma/client --external:zod --external:sharp"
   },
   "dependencies": {
     "@fastify/cookie": "11.1.6",
@@ -15,6 +15,8 @@
     "@uaena/database": "workspace:*",
     "@uaena/shared": "workspace:*",
     "@uaena/validation": "workspace:*",
+    "@uaena/storage": "workspace:*",
+    "sharp": "0.35.6",
     "fastify": "5.12.10",
     "zod": "4.6.7"
   },

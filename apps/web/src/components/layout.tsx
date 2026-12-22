@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, Heart, House, Mic2, Moon, Newspaper, Sparkles, Sun, Youtube } from 'lucide-react'
+import { CalendarDays, Disc3, House, Mic2, Moon, Newspaper, Sun, Youtube } from 'lucide-react'
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -14,7 +14,7 @@ const links = [
   { to: '/fan-chant', label: '應援練習', icon: Mic2 },
 ]
 export function Brand() {
-  return <Link className="brand" href="/" aria-label="UAENA HUB 首頁"><span className="brand-icon"><Sparkles size={20} strokeWidth={1.7} /></span><span>UAENA<span className="brand-accent"> HUB</span></span></Link>
+  return <Link className="brand" href="/" aria-label="UAENA HUB 首頁"><span className="brand-icon"><Disc3 size={21} strokeWidth={1.6} /></span><span>UAENA<span className="brand-accent"> HUB</span></span></Link>
 }
 export function ThemeToggle() {
   const theme = usePreferences(state => state.theme)
@@ -72,7 +72,7 @@ export function SiteLayout({ children }: { children: ReactNode }) {
     <main id="main">{children}</main>
     <footer className="site-footer">
       <div className="container footer-content"><div><Brand /><p>UAENA HUB 是 {artist.name} 的非官方粉絲網站。</p></div>
-        <div className="footer-links"><a href={artist.officialYouTube} target="_blank" rel="noopener noreferrer"><Youtube size={17} />{artist.name} 官方頻道</a><Link prefetch={false} href="/admin">管理後台</Link><Heart size={16} aria-hidden /></div>
+        <div className="footer-links"><a href={artist.officialYouTube} target="_blank" rel="noopener noreferrer"><Youtube size={17} />{artist.name} 官方頻道</a><Link prefetch={false} href="/admin">管理後台</Link></div>
       </div>
     </footer>
     <nav aria-label="手機主導覽" className="mobile-nav">

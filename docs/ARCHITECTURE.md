@@ -29,8 +29,6 @@ YouTube 播放器回報狀態與 `getCurrentTime()`。固定間隔只取樣播�
 
 `SourceAdapter` 定義未來資料來源的取用契約。選用 worker 記錄啟用來源數，scheduler 清理已過期工作階段。 `StorageProvider` 定義寫入、讀取串流和刪除。地端實作透過暫存檔及 rename 交付完整檔案，日後可替換成物件儲存，不需改動內容模型。
 
-## 首頁舞台素材
+## 媒體管理
 
-`apps/web/public/images/stage.jpg` 由內建 imagegen 產生，使用下列原始提示。
-
-> Photorealistic editorial website hero background, wide 3:2 cropped to panoramic. An original conceptual K-pop concert stage for an unofficial IU fan site, no identifiable performer: on the far right third an anonymous tiny female singer silhouette from behind in a flowing ivory dress standing in a cone of pale violet light, surrounded by dreamy lilac and deep plum arena fog, pink delicate petals and confetti, and a dense galaxy of softly glowing violet and warm blush audience lightsticks along the lower edge. Dramatic architectural light beams and photographic grain. Left 52 percent very dark plum with soft haze and ample negative space for bright HTML title overlay. Lavender, dusky violet, pink and midnight. Premium real concert photography aesthetic, rich texture, restrained contrast, no letters, no logos, no border or mockup.
+`MediaAsset` 保留授權資料與人工審核紀錄。`HomeHero` 保存首頁配置與兩組裁切焦點；新聞、場次及專輯的媒體外鍵允許空值。公開檔案由同源 Fastify 路徑讀取，每次核對審核狀態、來源、素材分類與公開使用位置。停用後保留檔案和配置，頁面使用無照片樣式。見 [媒體稽核](MEDIA_AUDIT.md)。

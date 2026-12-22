@@ -39,11 +39,12 @@ ENV NODE_ENV=production
 COPY --from=build /workspace/node_modules ./node_modules
 COPY --from=build /workspace/apps/api/node_modules ./apps/api/node_modules
 COPY --from=build /workspace/apps/api/dist ./apps/api/dist
+RUN install -d -o node -g node -m 750 /workspace/media
 USER node
 CMD ["node", "apps/api/dist/index.js"]
 
 FROM project AS tooling
-RUN chown -R node:node /workspace
+RUN mkdir -p /workspace/media && chown -R node:node /workspace
 USER node
 
 FROM project AS next-build

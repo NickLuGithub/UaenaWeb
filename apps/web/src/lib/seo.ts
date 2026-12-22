@@ -41,7 +41,7 @@ const filterKeys = new Set(['q', 'category', 'albumId', 'country', 'city', 'tour
 
 export function listMetadata(title: string, description: string, path: string, search: Search) {
   const noindex = Object.entries(search).some(([key, value]) => filterKeys.has(key) && Boolean(value))
-  return pageMetadata({ title, description, path, noindex })
+  return pageMetadata({ title, description, path, noindex, image: `/og-image?section=${path.slice(1)}` })
 }
 
 export function concertDescription(item: ConcertItem) {

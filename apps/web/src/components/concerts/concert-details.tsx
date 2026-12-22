@@ -2,15 +2,18 @@
 
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
 import { ticketLabels, type ConcertItem } from '@uaena/shared'
+import { CountryFlag } from '../country-flag'
+import { MediaImage } from '../media-image'
 import { calendarDateLabel } from '../../lib/calendar'
 import { countryLabel } from '../../lib/time'
 import { Badge, Countdown, DataState, External, LocalTime, PageTitle, TimePair } from '../common'
 
 export function ConcertDetails({ item, now }: { item: ConcertItem; now?: number }) {
   return <>
-  <section className="detail-panel">
-    <div className="item-meta"><Badge>{item.tour.title}</Badge>{(item.isDemo || item.tour.isDemo) && <Badge kind="demo">DEMO · 示範場次</Badge>}</div>
+  <section className="detail-panel concert-detail">
+    <div className="item-meta"><CountryFlag code={item.venue.country} /><Badge>{item.tour.title}</Badge>{(item.isDemo || item.tour.isDemo) && <Badge kind="demo">DEMO · 示範場次</Badge>}</div>
     <PageTitle title={item.title}>{item.venue.name} · {item.venue.city} · {countryLabel(item.venue.country)}</PageTitle>
+    <MediaImage asset={item.poster} className="concert-poster" sizes="(max-width: 600px) 100vw, 440px" />
     <div className="detail-columns">
       <div><h2><CalendarDays size={19} />演出時間</h2>
         {item.startsAt ? <TimePair instant={item.startsAt} timeZone={item.venue.timeZone} />

@@ -7,7 +7,10 @@ import '../style.css'
 import '../views/concerts.css'
 
 export const metadata: Metadata = { title: siteName, description: siteDescription }
-export const viewport: Viewport = { themeColor: '#faf7fc' }
+export const viewport: Viewport = { themeColor: [
+  { media: '(prefers-color-scheme: light)', color: '#f9f6f2' },
+  { media: '(prefers-color-scheme: dark)', color: '#17121e' },
+] }
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection()

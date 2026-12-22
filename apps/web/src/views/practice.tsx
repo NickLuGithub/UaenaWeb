@@ -9,6 +9,7 @@ import { cueAt, seekSeconds, type Playback } from '../lib/chant'
 import { usePreferences } from '../lib/stores'
 import { cueTime } from '../lib/time'
 import { useYouTube } from '../lib/youtube'
+import { SongArtwork } from './home'
 
 const playbackLabels: Record<Playback, string> = {
   loading: '載入播放器', ready: '準備播放', playing: '播放中', paused: '已暫停',
@@ -62,9 +63,11 @@ function PracticePlayer({ version }: { version: ChantVersion }) {
 export function Practice({ song, versions }: { song: Song; versions: ChantVersion[] }) {
   const [chosen, setChosen] = useState('')
   const selected = versions.find(item => item.id === chosen) ?? versions[0]
-  return <div className="container interior">
+  return <div className="container interior practice-page">
     <BackLink to="/fan-chant">返回應援歌曲</BackLink>
-    <PageTitle title={song.title}>{[song.koreanTitle, song.album?.title, artist.name].filter(Boolean).join(' · ')}</PageTitle>
+    <div className="track-heading"><SongArtwork song={song} />
+      <PageTitle title={song.title}>{[song.koreanTitle, song.album?.title, artist.name].filter(Boolean).join(' · ')}</PageTitle>
+    </div>
     {selected ? <>
       <div className="filter-bar practice-filter"><label className="filter-select">應援版本<select value={selected.id} onChange={e => setChosen(e.target.value)}>
         {versions.map(item => <option key={item.id} value={item.id}>{item.name} · {item.songVideo.title}</option>)}

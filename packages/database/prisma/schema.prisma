@@ -74,10 +74,13 @@ model News {
   sourceUrl String
   publishedAt DateTime? @db.Timestamptz(3)
   isDemo Boolean @default(false)
+  mediaId String? @db.Uuid
+  media MediaAsset? @relation(fields: [mediaId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([artistId, status, publishedAt])
   @@index([sourceId])
+  @@index([mediaId])
 }
 
 model Tour {
@@ -125,12 +128,15 @@ model Concert {
   status PublicationStatus @default(DRAFT)
   isDemo Boolean @default(false)
   ticketSales TicketSale[]
+  posterId String? @db.Uuid
+  poster MediaAsset? @relation(fields: [posterId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([artistId, status, startsAt])
   @@index([artistId, status, localDate])
   @@index([tourId])
   @@index([venueId])
+  @@index([posterId])
 }
 
 model TicketSale {
@@ -158,9 +164,12 @@ model Album {
   artist Artist @relation(fields: [artistId], references: [id])
   title String
   songs Song[]
+  coverId String? @db.Uuid
+  cover MediaAsset? @relation(fields: [coverId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@unique([artistId, title])
+  @@index([coverId])
 }
 
 model Song {
@@ -269,4 +278,69 @@ model AuditLog {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([userId, createdAt])
   @@index([resource, recordId])
+}
+
+enum MediaCategory {
+  PHOTO
+  NEWS
+  CONCERT_POSTER
+  ALBUM_COVER
+  DESIGN
+}
+
+enum MediaSourceType {
+  OWNER_PHOTO
+  USER_PROVIDED
+  LICENSED_OFFICIAL
+  PUBLIC_DOMAIN
+  OPEN_LICENSE
+  LICENSED_DESIGN
+  UNKNOWN
+}
+
+enum MediaReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  DISABLED
+}
+
+model MediaAsset {
+  id String @id @default(uuid()) @db.Uuid
+  fileName String
+  storageKey String @unique
+  mimeType String
+  width Int
+  height Int
+  category MediaCategory @default(PHOTO)
+  altText String @default("")
+  sourceType MediaSourceType @default(UNKNOWN)
+  sourceUrl String?
+  photographer String?
+  rightsHolder String?
+  licenseType String?
+  licenseEvidence String?
+  licenseUrl String?
+  licenseScope String?
+  attribution String?
+  isAiGenerated Boolean @default(false)
+  reviewStatus MediaReviewStatus @default(PENDING)
+  reviewedBy String? @db.Uuid
+  reviewedAt DateTime? @db.Timestamptz(3)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  news News[]
+  concerts Concert[]
+  albums Album[]
+  homeHero HomeHero?
+}
+
+model HomeHero {
+  id String @id @default("home")
+  mediaId String @unique @db.Uuid
+  media MediaAsset @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  desktopX Int @default(50)
+  desktopY Int @default(50)
+  mobileX Int @default(50)
+  mobileY Int @default(50)
 }

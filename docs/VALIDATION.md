@@ -45,3 +45,18 @@ docker compose --profile test run --rm --build e2e node tests/verify-youtube.mjs
 | 場次與分享圖 | 曼谷與新加坡抽查通過。曼谷 Event 的時間為 `2027-01-16T19:00:00+07:00`，新加坡保留純日期 `2027-03-06`。兩場與兩篇正式新聞各有不同的 1200 × 630 PNG。Playwright 核對旗幟確實出現在 PNG。 |
 | Sitemap 與 robots | 正式模式包含 4 個主要頁面、19 場演出、3 篇新聞及 5 個應援頁，共 31 個 HTTPS 網址。測試資料由草稿到發布、修改、標為 DEMO 及下架，逐次核對 Sitemap、更新時間、詳情與圖片回應。 |
 | 權限與測試環境 | 後台與非索引環境均有 `noindex`。既有角色授權、Origin、CSRF、管理寫入、登出及稽核測試通過。 |
+
+## 全站視覺與媒體驗收
+
+| 項目 | 結果 |
+| --- | --- |
+| Linux Docker | TypeScript、Lint、Next.js／Fastify 建置及 12 項 Vitest 通過 |
+| Chromium | 9 項 Playwright 驗收分兩批通過。檢查桌面、平板、手機、深色模式、月曆與國旗、新聞搜尋和上下架、媒體審核、雙尺寸裁切及破圖退路 |
+| 媒體權限 | 未登入、缺少 CSRF、Origin 不符、未人工確認、來源不明、AI 生成與授權證明缺漏均被拒絕。停用後公開圖檔回應 404，管理員仍可預覽 |
+| 分享與索引 | 品牌 PNG、各頁 Metadata、正式 Canonical、Sitemap 更新及下架回應均通過 |
+| 持久性 | 強制重建 API 容器後，資料庫中的停用素材與 volume 中的 WebP 均可讀取 |
+| 既有資料 | 本機遷移前後均為 6 篇新聞、19 場演唱會、18 首歌、6 個應援版本及 14 筆售票紀錄 |
+| 官方影片 | Chromium 實際播放〈Love wins all〉並觸發應援高亮；播放器替身另驗證暫停、緩衝、跳轉及錯誤 |
+| 視覺抽查 | 已目視確認桌面淺色與手機深色首頁，原舞台圖網址回應 404 |
+
+媒體稽核見 [素材清單與圖片規範](MEDIA_AUDIT.md)。上傳與容器重建的驗收指令見 [本機部署說明](DEPLOY_LOCAL.md)。

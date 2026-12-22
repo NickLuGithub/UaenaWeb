@@ -6,7 +6,7 @@ import { readHome } from '../../lib/read-queries'
 import { pageMetadata, siteDescription } from '../../lib/seo'
 
 export function generateMetadata() {
-  return pageMetadata({ title: `與 ${artist.name} 一起發光`, description: siteDescription, path: '/' })
+  return pageMetadata({ title: `${artist.name} 非官方粉絲基地`, description: siteDescription, path: '/' })
 }
 
 export default async function HomePage() {

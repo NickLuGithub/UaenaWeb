@@ -19,7 +19,7 @@ export async function generateMetadata({ params }: Props) {
   const content = versions.length ? '查看已發布的應援版本，跟著影片練習。' : '查看歌曲資訊，目前等待應援版本發布。'
   return pageMetadata({
     title: `${song.title} 應援練習`, description: `${artist.name}〈${song.title}〉。${content}`,
-    path: `/fan-chant/${song.id}`, noindex: !versions.some(version => !version.isDemo),
+    path: `/fan-chant/${song.id}`, image: `/fan-chant/${song.id}/og-image`, noindex: !versions.some(version => !version.isDemo),
   })
 }
 

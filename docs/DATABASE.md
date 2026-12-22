@@ -29,3 +29,9 @@ erDiagram
 演唱會若只公布日期，使用 PostgreSQL `DATE` 欄位 `Concert.localDate`，開演時刻保留空值。管理後台填入開演時刻後，由 `startsAt` 與場館時區決定月曆日期。已核對的純日期可透過管理 API 匯入並留存操作紀錄。
 
 `migrate` 會套用 `packages/database/prisma/migrations` 的版本。準備正式資料前設定 `SEED_DEMO=false` 並使用新資料庫。既有正式或示範資料由管理後台維護，修改 `SEED_DEMO` 不會執行刪除。使用者、訂閱、個人門票與歌單的未來擴充可引用 `User.id`、`Concert.id`、`Song.id` 與 `Artist.id`。
+
+## 圖片素材
+
+`MediaAsset` 保存檔名、私有儲存鍵、圖片尺寸、替代文字、來源、授權佐證、署名及人工審核紀錄。狀態有 `PENDING`、`APPROVED`、`REJECTED`、`DISABLED`。資料庫限制核准紀錄具備權利人、授權證明、適用範圍、署名、審核者與審核時間，並排除 AI 生成與未知來源。圖片內容及縮圖存於 `media-data` volume。
+
+`HomeHero` 記錄單一主視覺及桌面、手機焦點。新聞、演唱會與專輯可以用選填外鍵關聯素材。遷移只新增資料表、索引及選填欄位，既有內容會沿用無照片模式。

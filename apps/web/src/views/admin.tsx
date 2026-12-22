@@ -11,6 +11,7 @@ import { formatTime } from '../lib/time'
 import { Badge, DataState, PageTitle, Pagination } from '../components/common'
 import { Brand, ThemeToggle } from '../components/layout'
 import { Button } from '../components/ui/button'
+import { AdminMediaPage } from './admin-media'
 import { adminConfig } from './admin-fields'
 
 type Row = { id: string; [key: string]: unknown }
@@ -187,8 +188,9 @@ export function Admin({ section = 'news' }: { section?: string }) {
     {session.isPending || session.error ? <div className="container interior"><DataState loading={session.isPending} error={session.error} retry={() => void session.refetch()} /></div>
       : session.data ? <div className="container admin-grid"><aside className="admin-nav"><h2><ClipboardList size={20} />內容管理</h2><nav aria-label="管理功能">
         {Object.entries(adminConfig).map(([key, config]) => <Link prefetch={false} key={key} href={`/admin/${key}`} className={key === section ? 'active' : undefined} aria-current={key === section ? 'page' : undefined}>{config.label}</Link>)}
+        <Link prefetch={false} href="/admin/media" className={section === 'media' ? 'active' : undefined} aria-current={section === 'media' ? 'page' : undefined}>媒體素材</Link>
         <Link prefetch={false} href="/admin/audit" className={section === 'audit' ? 'active' : undefined} aria-current={section === 'audit' ? 'page' : undefined}>操作紀錄</Link></nav></aside>
-        <main className="admin-main">{section === 'audit' ? <AuditPage /> : isAdminResource(section) ? <AdminResourcePage resource={section} key={section} csrf={session.data.csrfToken} /> : <DataState empty="找不到這個管理功能" />}</main>
+        <main className="admin-main">{section === 'audit' ? <AuditPage /> : section === 'media' ? <AdminMediaPage csrf={session.data.csrfToken} /> : isAdminResource(section) ? <AdminResourcePage resource={section} key={section} csrf={session.data.csrfToken} /> : <DataState empty="找不到這個管理功能" />}</main>
       </div> : <Login onLogin={loggedIn => client.setQueryData(['session'], loggedIn)} />}
   </div>
 }

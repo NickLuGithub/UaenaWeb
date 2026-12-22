@@ -54,8 +54,8 @@ export async function shareImage({ title, label, date, detail, country }: {
   return new ImageResponse(
     <div style={{
       width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
-      padding: '62px 76px', color: '#fffaff', fontFamily: 'Noto CJK',
-      background: 'linear-gradient(145deg, #241139 0%, #462965 66%, #785386 100%)',
+      padding: '62px 76px', color: '#fff9f6', fontFamily: 'Noto CJK',
+      background: '#33223f',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, color: '#eccef5', fontSize: 30 }}>
         {flag && <img src={flag} {...flagSize} alt="" style={{ ...flagSize, flexShrink: 0 }} />}
@@ -66,7 +66,7 @@ export async function shareImage({ title, label, date, detail, country }: {
         {date && <div style={{ fontSize: 34, color: '#fae5ff' }}>{truncate(date, 42)}</div>}
         {detail && <div style={{ fontSize: 28, color: '#f6dbf6', wordBreak: 'break-all' }}>{truncate(detail, 64)}</div>}
       </div>
-      <div style={{ display: 'flex', borderTop: '2px solid #ac7eb6', paddingTop: 22, color: '#f6dbf6', fontSize: 27 }}>{siteName}</div>
+      <div style={{ display: 'flex', borderTop: '2px solid #ac7eb6', paddingTop: 22, color: '#f6dbf6', fontSize: 27 }}>{label === siteName ? '非官方粉絲網站' : siteName}</div>
     </div>,
     {
       ...shareSize, fonts: [{ name: 'Noto CJK', data: font, weight: 400 }],

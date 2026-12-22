@@ -35,3 +35,18 @@
 分頁列表回傳 `{ items, page, limit, total }`，預設每頁 12 筆，上限 50 筆。錯誤回傳 `{ error: { code, message, requestId } }`。常用狀態碼為 400（請求格式）、401（未登入或帳密錯誤）、403（權限或 CSRF）、404（資料不存在）、409（資料衝突）、422（領域驗證）、429（頻率限制）與 503（資料庫未就緒）。
 
 登入須帶與 `PUBLIC_ORIGIN` 相同的 `Origin`。登出和管理寫入另需帶登入或 `/auth/me` 回傳的 `x-csrf-token`。瀏覽器同源工作階段由 HttpOnly Cookie 傳遞。
+
+## 媒體
+
+| 方法與相對路徑 | 功能 |
+| --- | --- |
+| `GET /media/:id/image` | 已核准且配置到公開位置的圖片。可用 `w=480`、`960`、`1920` 取得對應顯示版本 |
+| `GET /admin/media`、`GET /admin/media/:id` | 分頁素材清單與包含配置位置的明細 |
+| `POST /admin/media?name=檔名` | 以 `application/octet-stream` 上傳 JPEG、PNG 或 WebP，單檔上限 8 MiB。建立待審核紀錄 |
+| `GET /admin/media/:id/image` | 管理員預覽各狀態的素材 |
+| `PUT /admin/media/:id` | 更新來源、授權、分類與審核。核准時帶 `attested: true` 表示人工確認 |
+| `PUT /admin/media/:id/hero`、`DELETE /admin/media/:id/hero` | 選取或移除首頁主視覺。裁切的 `desktopX`、`desktopY`、`mobileX`、`mobileY` 為 0–100 整數百分比 |
+| `GET /admin/media-targets/:slot?q=標題` | 依標題搜尋可配置的新聞、場次或專輯 |
+| `PUT /admin/media/:id/usage/:slot/:targetId`、`DELETE /admin/media/:id/usage/:slot/:targetId` | 配置素材或移除該配置。位置類型使用 `news`、`concerts`、`albums` |
+
+公開資料包含圖片替代文字、來源與署名。檔案端點每次核對資料庫，並以 `Cache-Control: no-store` 回應。管理寫入沿用管理員、Origin、CSRF 與稽核機制。

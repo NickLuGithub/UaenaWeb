@@ -5,7 +5,7 @@ export class ApiError extends Error {
 }
 export async function api<T>(path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers)
-  if (options.body) headers.set('content-type', 'application/json')
+  if (options.body && !headers.has('content-type')) headers.set('content-type', 'application/json')
   const response = await fetch(`/api/v1${path}`, { credentials: 'same-origin', ...options, headers })
   if (!response.ok) {
     const body = await response.json().catch(() => null) as ApiErrorBody | null

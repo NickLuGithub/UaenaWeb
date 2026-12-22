@@ -3,6 +3,12 @@ import { shareImage } from '../../lib/share-image'
 
 export const dynamic = 'force-dynamic'
 
-export function GET() {
-  return shareImage({ title: `與 ${artist.name} 一起發光`, label: '巡演資訊 · 最新消息 · 應援練習' })
+const titles = new Map([
+  ['news', '最新消息'],
+  ['concerts', '巡迴演唱會'],
+  ['fan-chant', '應援練習'],
+])
+export function GET(request: Request) {
+  const section = new URL(request.url).searchParams.get('section')
+  return shareImage({ title: titles.get(section ?? '') ?? `${artist.name} 非官方粉絲基地`, label: 'UAENA HUB' })
 }

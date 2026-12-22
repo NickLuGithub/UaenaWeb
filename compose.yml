@@ -32,7 +32,11 @@ services:
     restart: "no"
   api:
     build: { context: ., target: api }
-    environment: *api-env
+    environment:
+      <<: *api-env
+      MEDIA_DIRECTORY: /workspace/media
+    volumes:
+      - media-data:/workspace/media
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [edge, data]
@@ -129,5 +133,6 @@ networks:
   data: { internal: true }
 volumes:
   postgres-data:
+  media-data:
   caddy-data:
   caddy-config:

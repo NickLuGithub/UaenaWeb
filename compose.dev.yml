@@ -4,6 +4,7 @@ services:
     volumes:
       - ./apps/api/src:/workspace/apps/api/src:ro
       - ./packages/database/src:/workspace/packages/database/src:ro
+      - ./packages/storage/src:/workspace/packages/storage/src:ro
       - ./packages/shared/src:/workspace/packages/shared/src:ro
       - ./packages/validation/src:/workspace/packages/validation/src:ro
       - dev-node-modules:/workspace/node_modules
@@ -18,7 +19,6 @@ services:
     build: { target: tooling }
     volumes:
       - ./apps/web/src:/workspace/apps/web/src:ro
-      - ./apps/web/public/images:/workspace/apps/web/public/images:ro
       - ./apps/web/next.config.mjs:/workspace/apps/web/next.config.mjs:ro
       - ./apps/web/postcss.config.mjs:/workspace/apps/web/postcss.config.mjs:ro
       - ./packages/shared/src:/workspace/packages/shared/src:ro

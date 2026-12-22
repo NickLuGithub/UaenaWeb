@@ -5,6 +5,7 @@ import { artist } from '@uaena/shared'
 import { adminSchemas, id, isAdminResource, paging, validCueOrder, type AdminResource } from '@uaena/validation'
 import { z } from 'zod'
 import { assertCsrf, readSession } from './auth'
+import { registerMediaAdmin } from './media'
 import { HttpError, notFound } from './errors'
 
 const tables = {
@@ -52,6 +53,7 @@ export function registerAdmin(app: FastifyInstance, origin: string) {
       if (req.method !== 'GET' && req.method !== 'HEAD') assertCsrf(req, session.csrfToken, origin)
       req.adminId = session.user.id
     })
+    registerMediaAdmin(admin)
     admin.get('/audit', label('操作紀錄'), async req => {
       const { page, limit } = paging.strict().parse(req.query)
       const [items, total] = await db.$transaction([

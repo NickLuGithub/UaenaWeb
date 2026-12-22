@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import { categories } from '@uaena/shared'
 import { BackLink, Badge, External, LocalTime, PageTitle } from '../../../../components/common'
+import { MediaImage } from '../../../../components/media-image'
 import { getNews } from '../../../../lib/public-data'
 import { pageMetadata } from '../../../../lib/seo'
 import { JsonLd, newsArticle } from '../../../../lib/structured-data'
@@ -25,7 +26,7 @@ export default async function NewsPage({ params }: Props) {
   const item = await publishedNews(params)
   return <div className="container interior narrow"><BackLink to="/news">返回最新消息</BackLink>
     {!item.isDemo && <JsonLd value={newsArticle(item, `/news/${item.slug}`)} />}
-    <article className="detail-panel">
+    <article className="detail-panel editorial-article">
       <div className="item-meta"><Badge>{categories[item.category]}</Badge>{item.isDemo && <Badge kind="demo">DEMO</Badge>}</div>
       <PageTitle title={item.title}>{item.summary}</PageTitle>
       <dl className="metadata-grid">
@@ -33,6 +34,7 @@ export default async function NewsPage({ params }: Props) {
         <div><dt>更新時間</dt><dd><LocalTime instant={item.updatedAt} /></dd></div>
         <div><dt>原文語言</dt><dd>{new Intl.DisplayNames(['zh-TW'], { type: 'language' }).of(item.originalLanguage) ?? item.originalLanguage}</dd></div>
       </dl>
+      <MediaImage asset={item.media} className="article-media" sizes="(max-width: 900px) 100vw, 850px" />
       <div className="article-body">{item.body}</div>
       <External href={item.sourceUrl}>原始來源 · {item.source.name}</External>
     </article>
