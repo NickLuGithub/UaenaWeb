@@ -3,6 +3,7 @@
 import { CalendarDays, MapPin, Ticket } from 'lucide-react'
 import { ticketLabels, type ConcertItem } from '@uaena/shared'
 import { CountryFlag } from '../country-flag'
+import { LanguageText } from '../language-text'
 import { MediaImage } from '../media-image'
 import { calendarDateLabel } from '../../lib/calendar'
 import { countryLabel } from '../../lib/time'
@@ -12,7 +13,7 @@ export function ConcertDetails({ item, now }: { item: ConcertItem; now?: number 
   return <>
   <section className="detail-panel concert-detail">
     <div className="item-meta"><CountryFlag code={item.venue.country} /><Badge>{item.tour.title}</Badge>{(item.isDemo || item.tour.isDemo) && <Badge kind="demo">DEMO · 示範場次</Badge>}</div>
-    <PageTitle title={item.title}>{item.venue.name} · {item.venue.city} · {countryLabel(item.venue.country)}</PageTitle>
+    <PageTitle title={item.title}><LanguageText text={item.venue.name} /> · <LanguageText text={item.venue.city} /> · {countryLabel(item.venue.country)}</PageTitle>
     <MediaImage asset={item.poster} className="concert-poster" sizes="(max-width: 600px) 100vw, 440px" />
     <div className="detail-columns">
       <div><h2><CalendarDays size={19} />演出時間</h2>
@@ -37,7 +38,7 @@ export function ConcertDetails({ item, now }: { item: ConcertItem; now?: number 
         {ticket.endsAt && <><p className="muted">結束時間</p><TimePair instant={ticket.endsAt} timeZone={item.venue.timeZone} /></>}
       </div><div>
         <p>售票平台 · {ticket.platform ?? '尚未公布'}</p>
-        <p>票價 · {ticket.priceMin || ticket.priceMax ? `${ticket.currency} ${[ticket.priceMin, ticket.priceMax].filter(Boolean).join('–')}` : '尚未公布'}</p>
+        <p>票價 · <span className="tabular-nums">{ticket.priceMin || ticket.priceMax ? `${ticket.currency} ${[ticket.priceMin, ticket.priceMax].filter(Boolean).join('–')}` : '尚未公布'}</span></p>
         {ticket.url && <External href={ticket.url}>官方購票連結</External>}
         {ticket.startsAt && ticket.status === 'ANNOUNCED' && <Countdown instant={ticket.startsAt} initialNow={now} compact />}
       </div></div>

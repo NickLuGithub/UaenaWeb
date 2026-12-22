@@ -4,6 +4,7 @@
   "type": "module",
   "packageManager": "pnpm@10.11.0",
   "scripts": {
+    "audit:design": "node scripts/audit-design.mjs",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "build": "pnpm -r --if-present build",

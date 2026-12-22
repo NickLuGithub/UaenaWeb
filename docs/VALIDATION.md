@@ -60,3 +60,26 @@ docker compose --profile test run --rm --build e2e node tests/verify-youtube.mjs
 | 視覺抽查 | 已目視確認桌面淺色與手機深色首頁，原舞台圖網址回應 404 |
 
 媒體稽核見 [素材清單與圖片規範](MEDIA_AUDIT.md)。上傳與容器重建的驗收指令見 [本機部署說明](DEPLOY_LOCAL.md)。
+
+## 全站字體與設計政策驗收
+
+### 字體與傳輸量
+
+舊版首頁實測沒有 Web Font 請求。內文名稱包含未載入的 Inter，主視覺與標題額外指定 Georgia／宋體，品牌及倒數也有獨立字族設定。跨瀏覽器差異主要來自前述覆寫與各平台本機備援。Tailwind Preflight 已讓部分控制項繼承樣式，但未集中管理字族、各地區漢字及字級，月曆跳轉也使用 13 px 的控制項字級。
+
+| 本機 Chromium 1280 × 800 首頁 | WOFF2 請求 | 字型本體下載量 |
+| --- | ---: | ---: |
+| 舊版（平台字型） | 0 | 0 B |
+| 第一輪按 Unicode 分段（DEMO） | 16 | 852,792 B |
+| 加入常用子集（相同 DEMO，Chromium） | 3 | 175,268 B |
+| 加入常用子集（相同 DEMO，Firefox／WebKit） | 4 | 246,704 B |
+
+首頁只預載拉丁 WOFF2。精簡版首頁使用拉丁、繁中及韓文子集，日文字型按日文內容載入。表格採瀏覽器 Resource Timing 的 `encodedBodySize`，不含 CSS、HTTP 標頭及 IFrame 內資源。Chromium 一般本機連線的 CLS 為 0；刻意暫緩 WOFF2 時，已透過 Chromium DevTools Protocol 觀察先繪製系統字形、再切換至 Noto Sans，該次 CLS 約 0.015。
+
+### 跨引擎與政策稽核
+
+- Docker Linux ARM64 的 Chromium、Firefox、WebKit 均通過字體驗收。覆蓋首頁、新聞列表與詳情、演唱會列表／月曆／詳情、動態應援練習、管理後台、登入與新增表單。檢查 1280、768、320 px、淺色及深色模式，並從 `FontFaceSet` 驗證繁中、英文、韓文、日文樣本實際載入。公開字型回應通過 MIME、CSP 及版本化快取檢查。
+- 320 px 應援頁的播放器原先把最小高度換算成超出欄寬的尺寸，現已以可用欄寬呈現並保留最小高度。三引擎檢查確認頁面無橫向溢位。
+- Docker 的靜態政策稽核、TypeScript、Lint、Build 及 12 項 Vitest 通過。在暫用容器加入外部圖片引用與任意字族後，靜態稽核如預期以非零狀態結束。本機資料庫已核准素材為 0 筆，唯讀稽核通過。
+- 未使用 Windows、macOS Safari、iOS Safari 或 Android Chrome 實體裝置驗證。Linux WebKit 結果代表該 Playwright 引擎與測試尺寸。
+- Playwright 共 12 項通過。一般回歸與三引擎字體驗收通過 10 項；隔離站切換正式索引設定並重建服務後，另補跑媒體持久性與正式索引兩項。原本的本機站只更新 Web 容器，Gateway 健康檢查與 WOFF2 回應皆成功。

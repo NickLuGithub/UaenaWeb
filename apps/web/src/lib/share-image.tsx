@@ -58,7 +58,7 @@ export async function shareImage({ title, label, date, detail, country }: {
       background: '#33223f',
     }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 18, color: '#eccef5', fontSize: 30 }}>
-        {flag && <img src={flag} {...flagSize} alt="" style={{ ...flagSize, flexShrink: 0 }} />}
+        {flag && <img src={flag} width={flagSize.width} height={flagSize.height} alt="" style={{ ...flagSize, flexShrink: 0 }} />}
         <div>{truncate(label, 34)}</div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>

@@ -7,6 +7,10 @@
 **/.next
 **/next-env.d.ts
 apps/web/public/flags
+apps/web/public/fonts
+apps/web/public/licenses/noto-sans-*-5.*
+apps/web/public/licenses/noto-sans-5.*
+apps/web/public/licenses/noto-sans-cjk-core.txt
 apps/web/share-assets
 test-results
 playwright-report

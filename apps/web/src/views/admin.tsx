@@ -70,7 +70,8 @@ function FieldInput({ field, value, change }: { field: Field; value: Value; chan
     </select>
   }
   const type = field.kind === 'utc' ? 'datetime-local' : field.kind ?? 'text'
-  return <input id={field.key} type={type} required={field.required} min={type === 'number' ? 0 : undefined}
+  const language = field.key === 'korean' || field.key === 'koreanTitle' ? 'ko' : field.key === 'romanization' ? 'ko-Latn' : undefined
+  return <input id={field.key} lang={language} type={type} required={field.required} min={type === 'number' ? 0 : undefined}
     step={type === 'datetime-local' ? '0.001' : type === 'number' ? '1' : undefined}
     value={field.kind === 'utc' && typeof value === 'string' ? value.replace(/Z$/, '') : String(value ?? '')} onChange={e => {
       const entered = e.target.value

@@ -32,3 +32,7 @@ YouTube 播放器回報狀態與 `getCurrentTime()`。固定間隔只取樣播�
 ## 媒體管理
 
 `MediaAsset` 保留授權資料與人工審核紀錄。`HomeHero` 保存首頁配置與兩組裁切焦點；新聞、場次及專輯的媒體外鍵允許空值。公開檔案由同源 Fastify 路徑讀取，每次核對審核狀態、來源、素材分類與公開使用位置。停用後保留檔案和配置，頁面使用無照片樣式。見 [媒體稽核](MEDIA_AUDIT.md)。
+
+## 設計規範與字型
+
+Web 建置從固定版本的 Fontsource 套件打包 Noto Sans WOFF2、Unicode 範圍和授權，與既有 Next.js 靜態檔一起寫入 Web Image。瀏覽器從同源載入，CSP 保留 `font-src 'self'`。字級、字重、行高和字距由共用 CSS tokens 提供給 Tailwind 4 與 React 元件。Open Graph 圖片仍由 Web 容器產生，圖片上傳仍存於私有 volume。Compose 的 `check` 執行設計靜態稽核，瀏覽器驗收與資料庫媒體稽核可由 CI 在容器執行。見 [設計系統](DESIGN_SYSTEM.md)、[媒體政策](MEDIA_POLICY.md) 與 [前端開發指引](FRONTEND_GUIDELINES.md)。

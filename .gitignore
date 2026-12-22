@@ -6,6 +6,12 @@ dist/
 .next/
 next-env.d.ts
 apps/web/public/flags/
+apps/web/public/fonts/
+apps/web/public/licenses/noto-sans-5.*
+apps/web/public/licenses/noto-sans-cjk-core.txt
+apps/web/public/licenses/noto-sans-tc-5.*
+apps/web/public/licenses/noto-sans-kr-5.*
+apps/web/public/licenses/noto-sans-jp-5.*
 apps/web/public/licenses/lucide.txt
 apps/web/share-assets/
 assets/archive/

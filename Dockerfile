@@ -62,7 +62,7 @@ USER node
 CMD ["node", "apps/web/server.js"]
 
 FROM dependencies AS browser
-RUN pnpm exec playwright install --with-deps chromium \
+RUN pnpm exec playwright install --with-deps chromium firefox webkit \
     && apt-get install -y --no-install-recommends fonts-noto-cjk \
     && rm -rf /var/lib/apt/lists/*
 ENV PLAYWRIGHT_BROWSERS_PATH=/root/.cache/ms-playwright

@@ -11,6 +11,7 @@ import { countryLabel, formatTime } from '../lib/time'
 import { calendarDateLabel } from '../lib/calendar'
 import { Badge, Countdown, DataState, External, LocalTime, SectionTitle } from '../components/common'
 import { CountryFlag } from '../components/country-flag'
+import { LanguageText } from '../components/language-text'
 import { MediaImage } from '../components/media-image'
 import { Button } from '../components/ui/button'
 
@@ -21,9 +22,9 @@ export function NewsRow({ item }: { item: NewsItem }) {
     <MediaImage asset={item.media} className="news-thumbnail" sizes="(max-width: 600px) 94px, 152px" fallback={icon} />
     <div className="news-row-body">
       <div className="item-meta"><span>{categories[item.category]}</span><span className="meta-dot" /><LocalTime instant={item.publishedAt} dateOnly />{item.isDemo && <Badge kind="demo">DEMO</Badge>}</div>
-      <h3><Link prefetch={false} href={`/news/${item.slug}`}>{item.title}<ChevronRight size={18} className="row-arrow" aria-hidden /></Link></h3>
-      <p>{item.summary}</p>
-      <div className="news-byline"><External href={item.sourceUrl}>{item.source.name}</External><span>更新於 <LocalTime instant={item.updatedAt} dateOnly /></span></div>
+      <h3><Link prefetch={false} href={`/news/${item.slug}`}><span><LanguageText text={item.title} /></span><ChevronRight size={18} className="row-arrow" aria-hidden /></Link></h3>
+      <p><LanguageText text={item.summary} /></p>
+      <div className="news-byline"><External href={item.sourceUrl}><LanguageText text={item.source.name} /></External><span>更新於 <LocalTime instant={item.updatedAt} dateOnly /></span></div>
     </div>
   </article>
 }
@@ -35,7 +36,7 @@ export function ConcertCard({ item }: { item: ConcertItem }) {
   return <Link prefetch={false} className="concert-card" href={`/concerts/${item.id}`}>
     <div className="concert-card-location"><CountryFlag code={item.venue.country} /><strong>{item.venue.city}</strong></div>
     <div className="concert-card-copy"><div className="item-meta">{item.tour.title}{demo && <Badge kind="demo">DEMO</Badge>}</div>
-      <h3>{item.title}</h3><p>{item.venue.name}</p><p>{date}</p>
+      <h3><LanguageText text={item.title} /></h3><p><LanguageText text={item.venue.name} /></p><p>{date}</p>
     </div>
     <Badge>{concertSaleLabels[item.saleStatus]}</Badge>
     <ChevronRight size={18} className="row-arrow" aria-hidden />
@@ -45,8 +46,9 @@ export function ConcertCard({ item }: { item: ConcertItem }) {
 export function SongCard({ song }: { song: Song }) {
   return <article className="song-card">
     <SongArtwork song={song} />
-    <div><h3><Link prefetch={false} href={`/fan-chant/${song.id}`}>{song.title}</Link></h3>
-      <p>{[song.koreanTitle, song.album?.title].filter(Boolean).join(' · ') || artist.name}</p></div>
+    <div><h3><Link prefetch={false} href={`/fan-chant/${song.id}`}><LanguageText text={song.title} /></Link></h3>
+      <p>{song.koreanTitle && <span lang="ko">{song.koreanTitle}</span>}{song.koreanTitle && song.album && ' · '}
+        {song.album && <LanguageText text={song.album.title} />}{!song.koreanTitle && !song.album && artist.name}</p></div>
     <span className="play-icon" aria-hidden><Play size={16} /></span>
   </article>
 }

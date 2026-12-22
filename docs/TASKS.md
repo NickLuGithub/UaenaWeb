@@ -62,3 +62,12 @@
 - [x] 更新品牌分享圖及頁面 Metadata，透過隔離 Gateway 確認舊圖檔回應 404。
 - [x] Linux 容器內 TypeScript、Lint、Build、12 項 Vitest 及 9 項 Playwright 驗收通過，包含正式索引與強制重建 API 後的媒體保存。
 - [x] 在 Chromium 實際播放官方〈Love wins all〉並確認應援高亮。本機遷移前後新聞、場次、歌曲、應援版本及售票筆數一致。
+
+## 字體統一與永久設計規範
+
+- [x] 稽核全站字族覆寫、套件預設、各語言標記、原生對話框、下拉選單、月曆與後台表單。
+- [x] 建立同源 Noto Sans 可變 WOFF2、授權檔、Tailwind 4 排版 tokens 與字型按需載入。
+- [x] 修正 320 px 應援播放器溢位，統一數字樣式與行動表單字級。
+- [x] 將 [設計系統](DESIGN_SYSTEM.md)、[媒體政策](MEDIA_POLICY.md) 與 [前端開發](FRONTEND_GUIDELINES.md) 納入 AGENTS.md 強制流程。
+- [x] 加入可於 Docker 與 CI 執行的靜態規範檢查、唯讀媒體稽核與三引擎瀏覽器驗收。
+- [x] 量測首頁改版前後傳輸量及換字版面位移，執行 Linux 建置、Vitest 與 Chromium、Firefox、WebKit 驗收。見 [驗收紀錄](VALIDATION.md)。

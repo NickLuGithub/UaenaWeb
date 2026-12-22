@@ -5,6 +5,7 @@ import { concertSaleLabels, type ConcertItem } from '@uaena/shared'
 import { countryLabel, formatTime } from '../../lib/time'
 import { calendarDateLabel } from '../../lib/calendar'
 import { Badge, TimePair } from '../common'
+import { LanguageText } from '../language-text'
 import { CountryFlag } from '../country-flag'
 import { Button } from '../ui/button'
 
@@ -31,9 +32,9 @@ export function ConcertCalendarEvent({ event, onInfo }: { event: ConcertItem; on
       <span className="concert-calendar-event-city">
         <CountryFlag code={event.venue.country} /><strong>{event.venue.city}</strong>
       </span>
-      <span className="concert-calendar-event-title">{(event.isDemo || event.tour.isDemo) && <b>DEMO </b>}{event.title}</span>
+      <span className="concert-calendar-event-title">{(event.isDemo || event.tour.isDemo) && <b>DEMO </b>}<LanguageText text={event.title} /></span>
       <span className="concert-calendar-event-meta">
-        <span>{eventTime(event)}</span><SaleBadge status={event.saleStatus} />
+        <span className="tabular-nums">{eventTime(event)}</span><SaleBadge status={event.saleStatus} />
       </span>
     </Link>
     <button type="button" className="concert-calendar-event-info"
@@ -47,11 +48,11 @@ export function ConcertAgendaRow({ event }: { event: ConcertItem }) {
   return <Link prefetch={false} href={`/concerts/${event.id}`} className="concert-agenda-row">
     <div className="concert-agenda-name">
       <div className="concert-agenda-location"><CountryFlag code={event.venue.country} />{event.venue.city}</div>
-      <h3>{event.title}</h3>
-      <p>{event.venue.name}</p>
+      <h3><LanguageText text={event.title} /></h3>
+      <p><LanguageText text={event.venue.name} /></p>
     </div>
     <div className="concert-agenda-time">
-      <span>{eventTime(event)}</span><SaleBadge status={event.saleStatus} />
+      <span className="tabular-nums">{eventTime(event)}</span><SaleBadge status={event.saleStatus} />
       {(event.isDemo || event.tour.isDemo) && <Badge kind="demo">DEMO</Badge>}
     </div>
     <ChevronRight className="row-arrow" size={16} aria-hidden />
@@ -77,7 +78,7 @@ export function ConcertEventDialog({ event, onClose }: { event: ConcertItem; onC
           <X size={17} aria-hidden />
         </button>
       </div>
-      <h2 id="concert-event-title">{event.title}</h2>
+      <h2 id="concert-event-title"><LanguageText text={event.title} /></h2>
       <p className="concert-dialog-venue"><MapPin size={16} aria-hidden />{event.venue.name}</p>
       {event.startsAt ? <TimePair instant={event.startsAt} timeZone={event.venue.timeZone} />
         : <p>{event.calendarDate ? `${calendarDateLabel(event.calendarDate)} · 開演時間待公布` : '演出日期待公布'}</p>}

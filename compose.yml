@@ -115,7 +115,7 @@ services:
   check:
     profiles: [test]
     build: { context: ., target: tooling }
-    command: ["sh", "-ec", "pnpm typecheck && pnpm lint && pnpm build && pnpm test"]
+    command: ["sh", "-ec", "pnpm audit:design && pnpm typecheck && pnpm lint && pnpm build && pnpm test"]
     networks: [edge]
   e2e:
     profiles: [test]

@@ -55,3 +55,5 @@ docker compose --profile test run --rm --build e2e
 閱讀 [本機部署與備份](docs/DEPLOY_LOCAL.md)、[產品規格](docs/PRD.md)、[架構](docs/ARCHITECTURE.md)、[資料庫](docs/DATABASE.md)、[API](docs/API.md)、[GCP 遷移](docs/MIGRATION_GCP.md) 及 [開發路線](docs/ROADMAP.md)。
 
 實際測試結果與真實 YouTube 重驗指令見 [驗收紀錄](docs/VALIDATION.md)。
+
+前端變更須遵守 [設計系統](docs/DESIGN_SYSTEM.md)、[媒體政策](docs/MEDIA_POLICY.md) 與 [前端開發指引](docs/FRONTEND_GUIDELINES.md)。字型和瀏覽器相依程式由 Docker 容器提供，`check` 也會執行設計政策稽核。開發代理的強制工作流程見 [AGENTS.md](AGENTS.md)。

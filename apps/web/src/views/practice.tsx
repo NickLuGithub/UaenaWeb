@@ -4,6 +4,7 @@ import { AlertCircle, ChevronRight, Maximize, Mic2, Minimize, Timer } from 'luci
 import { useState } from 'react'
 import { artist, type ChantCue, type ChantVersion, type Song } from '@uaena/shared'
 import { BackLink, Badge, DataState, External, PageTitle } from '../components/common'
+import { LanguageText } from '../components/language-text'
 import { Button } from '../components/ui/button'
 import { cueAt, seekSeconds, type Playback } from '../lib/chant'
 import { usePreferences } from '../lib/stores'
@@ -66,7 +67,8 @@ export function Practice({ song, versions }: { song: Song; versions: ChantVersio
   return <div className="container interior practice-page">
     <BackLink to="/fan-chant">返回應援歌曲</BackLink>
     <div className="track-heading"><SongArtwork song={song} />
-      <PageTitle title={song.title}>{[song.koreanTitle, song.album?.title, artist.name].filter(Boolean).join(' · ')}</PageTitle>
+      <PageTitle title={song.title}>{song.koreanTitle && <><span lang="ko">{song.koreanTitle}</span> · </>}
+        {song.album && <><LanguageText text={song.album.title} /> · </>}{artist.name}</PageTitle>
     </div>
     {selected ? <>
       <div className="filter-bar practice-filter"><label className="filter-select">應援版本<select value={selected.id} onChange={e => setChosen(e.target.value)}>

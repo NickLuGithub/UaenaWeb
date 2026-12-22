@@ -14,5 +14,5 @@ export const viewport: Viewport = { themeColor: [
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
   await connection()
-  return <html lang="zh-TW"><body><Providers>{children}</Providers></body></html>
+  return <html lang="zh-TW"><head><link rel="stylesheet" href="/fonts/noto.css" /></head><body><Providers>{children}</Providers></body></html>
 }

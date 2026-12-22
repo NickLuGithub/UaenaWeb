@@ -3,6 +3,7 @@
 import { AlertCircle, ArrowDownRight, ArrowRight, ChevronLeft, ChevronRight, Inbox, Search, Timer } from 'lucide-react'
 import { type ReactNode, useEffect, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
+import { LanguageText } from './language-text'
 import { Button } from './ui/button'
 import { formatDate, formatTime, remaining } from '../lib/time'
 
@@ -15,7 +16,7 @@ export function SectionTitle({ title, link, action = '查看全部', children }:
 }
 
 export function PageTitle({ title, children }: { title: string; children?: ReactNode }) {
-  return <header className="page-title"><h1>{title}</h1>{children && <p>{children}</p>}</header>
+  return <header className="page-title"><h1><LanguageText text={title} /></h1>{children && <p>{children}</p>}</header>
 }
 
 export function DataState({ loading, error, retry, empty }: { loading?: boolean; error?: unknown; retry?: () => void; empty?: string }) {
