@@ -1,5 +1,15 @@
 # Mac 本機部署
 
+票夾與 OCR 隨一般啟動流程套用遷移。既有管理員可直接使用 /wallet。建立一般會員時，在忽略的 .env 暫時設定 MEMBER_EMAIL 與至少 16 字元的 MEMBER_PASSWORD，執行下列指令後移除這兩項。既有帳號不會被改密碼或角色。
+
+```sh
+docker compose up -d --build
+docker compose --profile member run --rm member
+docker compose ps ocr-worker
+```
+
+OCR_ENABLED=false 可暫停新任務。調整 OCR_TEMP_RETENTION_HOURS、OCR_JOB_TIMEOUT_SECONDS、OCR_MAX_ATTEMPTS、OCR_THRESHOLD、TICKET_MAX_UPLOAD_SIZE_MB 後重建相關容器。每個 Worker 並行數為一，可透過 Compose --scale ocr-worker=2 擴充。照片保存在 postgres-data，備份時視同私人票券。
+
 ## 啟動、停止與診斷
 
 ```sh

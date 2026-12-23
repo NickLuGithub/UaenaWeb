@@ -39,6 +39,7 @@ model Artist {
   tours Tour[]
   venues Venue[]
   concerts Concert[]
+  userTickets UserTicket[]
   albums Album[]
   songs Song[]
   createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -128,6 +129,7 @@ model Concert {
   status PublicationStatus @default(DRAFT)
   isDemo Boolean @default(false)
   ticketSales TicketSale[]
+  userTickets UserTicket[]
   posterId String? @db.Uuid
   poster MediaAsset? @relation(fields: [posterId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -241,10 +243,69 @@ model User {
   roleId String @db.Uuid
   role Role @relation(fields: [roleId], references: [id])
   sessions Session[]
+  jobs OcrJob[]
+  tickets UserTicket[]
   auditLogs AuditLog[]
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([roleId])
+}
+
+enum UserTicketStatus {
+  PURCHASED
+  ATTENDED
+  REFUNDED
+  CANCELLED
+  ARCHIVED
+}
+
+model UserTicket {
+  jobId String? @unique @db.Uuid
+  job OcrJob? @relation(fields:[jobId],references:[id])
+  corrections String[] @default([])
+  attachments TicketAttachment[]
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concertId String? @db.Uuid
+  concert Concert? @relation(fields: [concertId], references: [id], onDelete: SetNull)
+  artistId String? @db.Uuid
+  artist Artist? @relation(fields: [artistId], references: [id], onDelete: SetNull)
+  artistName String
+  eventName String
+  eventType String?
+  countryCode String? @db.Char(2)
+  city String?
+  venueName String?
+  eventDate DateTime? @db.Date
+  eventStartAt DateTime? @db.Timestamptz(3)
+  eventTimeZone String?
+  ticketPlatform String?
+  ticketIssuer String?
+  ticketType String?
+  section String?
+  floor String?
+  row String?
+  seat String?
+  admissionNumber String?
+  isStanding Boolean @default(false)
+  ticketPrice Decimal? @db.Decimal(12, 2)
+  serviceFee Decimal? @db.Decimal(12, 2)
+  otherFee Decimal? @db.Decimal(12, 2)
+  currency String? @db.Char(3)
+  actualPaidAmount Decimal? @db.Decimal(12, 2)
+  actualPaidCurrency String? @db.Char(3)
+  exchangeRate Decimal? @db.Decimal(18, 8)
+  exchangeRateSource String?
+  ticketStatus UserTicketStatus @default(PURCHASED)
+  isFavorite Boolean @default(false)
+  notes String?
+  importMethod String @default("MANUAL")
+  visibility String @default("PRIVATE")
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@index([userId, eventDate])
+  @@index([userId, concertId])
 }
 
 model Role {
@@ -343,4 +404,59 @@ model HomeHero {
   desktopY Int @default(50)
   mobileX Int @default(50)
   mobileY Int @default(50)
+}
+
+enum OcrStatus {
+  PENDING
+  PROCESSING
+  NEEDS_REVIEW
+  CONFIRMED
+  FAILED
+  CANCELLED
+  EXPIRED
+}
+
+model OcrJob {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields:[userId], references:[id],onDelete:Cascade)
+  ticket UserTicket?
+  status OcrStatus @default(PENDING)
+  input Bytes?
+  attempts Int @default(0)
+  maxAttempts Int
+  availableAt DateTime @default(now())
+  leaseExpiresAt DateTime?
+  startedAt DateTime?
+  completedAt DateTime?
+  expiresAt DateTime
+  errorCode String?
+  engine String?
+  engineVersion String?
+  result OcrResult?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  @@index([status, availableAt])
+  @@index([userId,createdAt])
+}
+
+model OcrResult {
+  jobId String @id @db.Uuid
+  job OcrJob @relation(fields:[jobId],references:[id],onDelete:Cascade)
+  parsedFields Json
+  fieldConfidence Json
+  parserType String
+  createdAt DateTime @default(now())
+}
+
+model TicketAttachment {
+  id String @id @default(uuid()) @db.Uuid
+  userTicketId String @db.Uuid
+  ticket UserTicket @relation(fields:[userTicketId],references:[id],onDelete:Cascade)
+  ownerUserId String @db.Uuid
+  content Bytes
+  mimeType String @default("image/jpeg")
+  fileSize Int
+  createdAt DateTime @default(now())
+  @@index([ownerUserId,userTicketId])
 }

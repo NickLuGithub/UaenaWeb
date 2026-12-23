@@ -12,6 +12,8 @@
     }
     @swagger path /api/v1/docs /api/v1/docs/*
     header @swagger Content-Security-Policy "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'self'; frame-ancestors 'none'"
+    @private path /wallet /wallet/* /api/v1/wallet/*
+    log_skip @private
     @api path /api/* /health/*
     reverse_proxy @api api:3000
     reverse_proxy web:8080

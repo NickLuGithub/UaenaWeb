@@ -34,6 +34,10 @@ services:
     build: { context: ., target: api }
     environment:
       <<: *api-env
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_TEMP_RETENTION_HOURS: ${OCR_TEMP_RETENTION_HOURS:-24}
+      OCR_MAX_ATTEMPTS: ${OCR_MAX_ATTEMPTS:-3}
+      TICKET_MAX_UPLOAD_SIZE_MB: ${TICKET_MAX_UPLOAD_SIZE_MB:-8}
       MEDIA_DIRECTORY: /workspace/media
     volumes:
       - media-data:/workspace/media
@@ -87,6 +91,37 @@ services:
     depends_on:
       migrate: { condition: service_completed_successfully }
     networks: [data]
+    restart: unless-stopped
+  member:
+    profiles: [member]
+    build: { context: ., target: api }
+    environment:
+      <<: *api-env
+      MEMBER_EMAIL: ${MEMBER_EMAIL:-}
+      MEMBER_PASSWORD: ${MEMBER_PASSWORD:-}
+    command: ["node","apps/api/dist/init-admin.js","--member"]
+    networks: [data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+  ocr-worker:
+    build: { context: ., target: api }
+    command: ["node","apps/api/dist/ocr-worker.js"]
+    environment:
+      <<: *api-env
+      OCR_ENABLED: ${OCR_ENABLED:-true}
+      OCR_LANGUAGES: ${OCR_LANGUAGES:-eng+chi_tra}
+      OCR_PROVIDER: ${OCR_PROVIDER:-tesseract}
+      OCR_JOB_TIMEOUT_SECONDS: ${OCR_JOB_TIMEOUT_SECONDS:-90}
+      OCR_THRESHOLD: ${OCR_THRESHOLD:-85}
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    networks: [data]
+    cpus: 1.5
+    mem_limit: 1g
+    stop_grace_period: 100s
+    healthcheck:
+      test: ["CMD","node","-e","process.exit(Date.now()-require('fs').statSync('/tmp/ocr-live').mtimeMs < (Number(process.env.OCR_JOB_TIMEOUT_SECONDS)+30)*1000 ? 0 : 1)"]
+      interval: 20s
     restart: unless-stopped
   scheduler:
     profiles: [scheduler]

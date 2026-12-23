@@ -1,5 +1,20 @@
 # API
 
+票夾端點共用前綴 `/api/v1/wallet`。需有效會員或管理員 Cookie。寫入帶 Origin 和 X-CSRF-Token。錯誤沿用全站格式。
+
+| 方法 | 路徑 |
+| --- | --- |
+| GET、POST | /tickets |
+| GET、PATCH、DELETE | /tickets/:id |
+| GET | /statistics、/concerts |
+| GET、POST | /ocr/jobs |
+| GET | /ocr/jobs/:id、/ocr/jobs/:id/result、/ocr/jobs/:id/preview |
+| POST | /ocr/jobs/:id/cancel、/ocr/jobs/:id/retry、/ocr/jobs/:id/confirm |
+| GET、POST | /tickets/:id/attachments |
+| GET、DELETE | /attachments/:id |
+
+票券列表使用 page、limit。PATCH 送完整表單。照片 POST 直接送影像位元組與對應 Content-Type。建立任務回傳 202，輪詢直到 NEEDS_REVIEW。確認送校正後的完整表單，keepPhoto 預設 false。疑似重複回傳 409，使用者同意後才帶 allowDuplicate。
+
 所有內容與登入端點使用 `/api/v1`。運作狀態端點位於 `/health/live` 與 `/health/ready`。在本機啟動後，[Swagger UI](http://localhost:8080/api/v1/docs/) 提供互動介面，[JSON 規格](http://localhost:8080/api/v1/docs/json) 可另行讀取。
 
 | 方法與相對路徑 | 功能 |

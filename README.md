@@ -29,6 +29,8 @@ docker compose down
 
 圖片來源、下架紀錄及後台審核流程見 [媒體稽核](docs/MEDIA_AUDIT.md)。
 
+[我的票夾](http://localhost:8080/wallet) 支援私人收藏、掃描、校正、統計與行程。見 [票夾](docs/TICKET_WALLET.md)、[OCR](docs/TICKET_OCR.md)、[安全](docs/TICKET_SECURITY.md) 和 [會員初始化](docs/DEPLOY_LOCAL.md)。
+
 ## 專案結構
 
 | 路徑 | 用途 |

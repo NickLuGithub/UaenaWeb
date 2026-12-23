@@ -7,16 +7,17 @@ import { Prisma } from '@prisma/client'
 import { ZodError } from 'zod'
 import { loginInput } from '@uaena/validation'
 import { db } from '@uaena/database'
-import { assertCsrf, assertOrigin, login, logout, readSession } from './auth'
+import { assertCsrf, assertOrigin, login, logout, memberSession } from './auth'
 import { registerAdmin } from './admin'
 import { HttpError } from './errors'
 import { registerPublic } from './public'
+import { registerWallet } from './wallet'
 
 const origin = new URL(process.env.PUBLIC_ORIGIN ?? 'http://localhost:8080').origin
 const secure = origin.startsWith('https:')
 if (process.env.REQUIRE_HTTPS === 'true' && !secure) throw new Error('PUBLIC_ORIGIN 必須使用 HTTPS')
 
-const app = Fastify({ logger: true, trustProxy: (_address, hop) => hop === 0, bodyLimit: 96 * 1024, ajv: { customOptions: { removeAdditional: false } } })
+const app = Fastify({ logger: { serializers: { req: request => ({ method:request.method, url:request.url?.split("?")[0]?.startsWith("/api/v1/wallet") ? "/api/v1/wallet" : request.url }) } }, trustProxy: (_address, hop) => hop === 0, bodyLimit: 96 * 1024, ajv: { customOptions: { removeAdditional: false } } })
 await app.register(cookie)
 await app.register(rateLimit, { max: 180, timeWindow: '1 minute' })
 await app.register(swagger, {
@@ -41,7 +42,7 @@ app.setErrorHandler((error, req, reply) => {
     issue = new HttpError(error.statusCode, error.statusCode === 429 ? 'RATE_LIMITED' : 'BAD_REQUEST',
       error.statusCode === 429 ? '請稍後再試' : '請求格式有誤')
   } else {
-    req.log.error({ err: error }, 'request failed')
+    req.log.error(req.url.includes('/wallet') ? {code:'WALLET_ERROR'} : { err: error }, 'request failed')
     issue = new HttpError(500, 'INTERNAL_ERROR', '服務暫時無法處理請求')
   }
   reply.code(issue.statusCode).send({ error: { code: issue.code, message: issue.message, requestId: req.id } })
@@ -60,7 +61,7 @@ await app.register(async api => {
   registerPublic(api)
   api.post('/auth/login', {
     config: { rateLimit: { max: 8, timeWindow: '1 minute' } },
-    schema: { tags: ['登入'], summary: '管理員登入', body: {
+    schema: { tags: ['登入'], summary: '會員登入', body: {
       type: 'object', required: ['email', 'password'], additionalProperties: false,
       properties: { email: { type: 'string' }, password: { type: 'string' } }
     } }
@@ -72,16 +73,17 @@ await app.register(async api => {
   })
   api.post('/auth/logout', { schema: { tags: ['登入'], summary: '登出' } }, async (req, reply) => {
     reply.header('Cache-Control', 'no-store')
-    const session = await readSession(req)
+    const session = await memberSession(req)
     assertCsrf(req, session.csrfToken, origin)
     return logout(reply, session, secure)
   })
   api.get('/auth/me', { schema: { tags: ['登入'], summary: '查詢目前工作階段' } }, async (req, reply) => {
     reply.header('Cache-Control', 'no-store')
-    const { user, csrfToken } = await readSession(req)
+    const { user, csrfToken } = await memberSession(req)
     return { user, csrfToken }
   })
   registerAdmin(api, origin)
+  registerWallet(api, origin)
 }, { prefix: '/api/v1' })
 
 app.addHook('onClose', () => db.$disconnect())

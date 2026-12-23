@@ -1,5 +1,18 @@
 # 資料庫
 
+票夾金額用 Decimal，活動日期用 DATE，確定的時間點使用 UTC 並另存時區。附件 ID 與任務 ID 分別作為 PostgreSQL 私人二進位資料的儲存鍵。
+
+```mermaid
+erDiagram
+  User ||--o{ UserTicket : owns
+  User ||--o{ OcrJob : submits
+  Concert o|--o{ UserTicket : links
+  Artist o|--o{ UserTicket : links
+  OcrJob ||--o| OcrResult : produces
+  OcrJob o|--o| UserTicket : confirms
+  UserTicket ||--o{ TicketAttachment : contains
+```
+
 資料模型採用 UUID。主要索引涵蓋發布狀態、常用關聯、場館地區、影片發布時間及工作階段過期時間。關聯的資料仍被引用時，刪除由資料庫拒絕或依 Schema 級聯處理。影片刪除會移除其應援版本與提示，場次刪除會移除其售票階段。
 
 ```mermaid

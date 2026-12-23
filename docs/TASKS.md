@@ -1,5 +1,14 @@
 # 第一階段任務清單
 
+## 個人票夾與 ibon OCR
+
+- [x] 共用工作階段、MEMBER 與 ADMIN 權限隔離、私人 CRUD、照片與資料遷移。
+- [x] 掃描、裁切、本地 Tesseract Worker、ibon 解析、場次比對、確認與重複防護。
+- [x] 卡片與列表、篩選、個人月曆與原幣支出。
+- [x] Linux ARM64 容器執行型別、Lint、政策、API 與 Web 建置、19 項單元測試、隔離 PostgreSQL 整合測試及三引擎手機尺寸深色 E2E。
+- [x] 隔離 PostgreSQL dump 還原後確認總計 15 張、7 張 OCR、票面合計 TWD 25,200。重啟 API 與 Worker 後重跑 E2E。
+- [ ] 完整 Compose 映像重建與持久卷重啟演練、AMD64、實機相機、授權真票準確率與透視校正。
+
 - [x] 檢查工作目錄、Git、Docker Engine、Compose 與預設連接埠
 - [x] 建立工作區與 Compose
 - [x] 建立資料模型、Migration 與種子資料

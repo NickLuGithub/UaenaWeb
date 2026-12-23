@@ -5,7 +5,7 @@ export default defineConfig({
   use: { baseURL: process.env.PLAYWRIGHT_BASE_URL ?? 'http://localhost:8080', screenshot: 'only-on-failure' },
   projects: [
     { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', testMatch: '**/typography.spec.ts', use: { ...devices['Desktop Firefox'] } },
-    { name: 'webkit', testMatch: '**/typography.spec.ts', use: { ...devices['Desktop Safari'] } },
+    { name: 'firefox', testMatch: ['**/typography.spec.ts','**/wallet.spec.ts'], use: { ...devices['Desktop Firefox'] } },
+    { name: 'webkit', testMatch: ['**/typography.spec.ts','**/wallet.spec.ts'], use: { ...devices['Desktop Safari'] } },
   ],
 })

@@ -1,5 +1,7 @@
 # 未來 GCP 遷移
 
+票夾與照片隨 PostgreSQL 遷移。未來可把附件轉至私有 Cloud Storage，透過擁有者驗證後讀取。若改用 Cloud Run Jobs，應保留任務租約、逾期清理與本地模型。建立付費資源前需取得同意。
+
 | 地端元件 | 目標服務 | 遷移工作 |
 | --- | --- | --- |
 | Next.js standalone | Cloud Run | 部署 Node 容器，配置公開 Origin、索引開關與 `/api/v1` 同源轉發 |

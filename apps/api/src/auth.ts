@@ -28,7 +28,7 @@ export function assertOrigin(req: FastifyRequest, origin: string) {
   if (req.headers.origin !== origin) throw new HttpError(403, 'ORIGIN_REJECTED', '請從本站進行操作')
 }
 
-export async function readSession(req: FastifyRequest) {
+export async function memberSession(req: FastifyRequest) {
   const token = req.cookies[tokenCookie]
   if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new HttpError(401, 'UNAUTHENTICATED', '請先登入')
   const session = await db.session.findUnique({
@@ -36,7 +36,7 @@ export async function readSession(req: FastifyRequest) {
     include: { user: { select: { id: true, email: true, disabled: true, role: { select: { name: true } } } } }
   })
   if (!session || session.user.disabled || session.expiresAt <= new Date()) throw new HttpError(401, 'UNAUTHENTICATED', '請先登入')
-  if (session.user.role.name !== 'ADMIN') throw new HttpError(403, 'FORBIDDEN', '此功能需要管理員權限')
+
   return { id: session.id, user: { id: session.user.id, email: session.user.email, role: session.user.role.name }, csrfToken: csrfToken(token) }
 }
 
@@ -53,7 +53,7 @@ const cookieOptions = (secure: boolean) => ({ path: '/', httpOnly: true, secure,
 export async function login(reply: FastifyReply, req: FastifyRequest, email: string, password: string, secure: boolean) {
   const user = await db.user.findUnique({ where: { email }, include: { role: true } })
   const valid = await verifyPassword(password, user?.passwordHash)
-  if (!user || !valid || user.disabled || user.role.name !== 'ADMIN') throw new HttpError(401, 'INVALID_LOGIN', '帳號或密碼錯誤')
+  if (!user || !valid || user.disabled || !['ADMIN','MEMBER'].includes(user.role.name)) throw new HttpError(401, 'INVALID_LOGIN', '帳號或密碼錯誤')
   const token = randomBytes(32).toString('hex')
   await db.$transaction([
     db.session.deleteMany({ where: { OR: [
@@ -72,4 +72,10 @@ export async function logout(reply: FastifyReply, session: Awaited<ReturnType<ty
     db.auditLog.create({ data: { userId: session.user.id, action: 'LOGOUT', resource: 'auth' } })
   ])
   reply.clearCookie(tokenCookie, cookieOptions(secure)).code(204).send()
+}
+
+export async function readSession(req: FastifyRequest) {
+  const session = await memberSession(req)
+  if (session.user.role !== 'ADMIN') throw new HttpError(403,'FORBIDDEN','此功能需要管理員權限')
+  return session
 }

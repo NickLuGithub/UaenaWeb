@@ -1,5 +1,7 @@
 # 架構
 
+私人票夾沿用工作階段、Fastify 與 PostgreSQL。ocr-worker 與 API 共用映像，以不同程序執行。Worker 只連內部資料網路，無公開連接埠。見 [票夾](TICKET_WALLET.md) 與 [OCR](TICKET_OCR.md)。
+
 ```mermaid
 flowchart LR
   Browser[使用者瀏覽器] --> Gateway[Caddy Gateway]

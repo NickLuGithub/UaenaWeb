@@ -23,7 +23,7 @@ export function proxy(request: NextRequest) {
   headers.set('content-security-policy', policy)
   const response = NextResponse.next({ request: { headers } })
   response.headers.set('Content-Security-Policy', policy)
-  if (!siteIndexable() || /^\/admin(?:\/|$)/.test(request.nextUrl.pathname)) {
+  if (!siteIndexable() || /^\/(?:admin|wallet)(?:\/|$)/.test(request.nextUrl.pathname)) {
     response.headers.set('X-Robots-Tag', 'noindex')
   }
   return response

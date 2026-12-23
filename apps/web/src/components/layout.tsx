@@ -1,6 +1,6 @@
 'use client'
 
-import { CalendarDays, Disc3, House, Mic2, Moon, Newspaper, Sun, Youtube } from 'lucide-react'
+import { CalendarDays, Disc3, House, Mic2, Moon, Newspaper, Sun, Ticket, Youtube } from 'lucide-react'
 import { type ReactNode, useEffect, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
@@ -12,6 +12,7 @@ const links = [
   { to: '/news', label: '最新消息', icon: Newspaper },
   { to: '/concerts', label: '巡迴演唱會', icon: CalendarDays },
   { to: '/fan-chant', label: '應援練習', icon: Mic2 },
+  { to: '/wallet', label: '我的票夾', icon: Ticket },
 ]
 export function Brand() {
   return <Link className="brand" href="/" aria-label="UAENA HUB 首頁"><span className="brand-icon"><Disc3 size={21} strokeWidth={1.6} /></span><span>UAENA<span className="brand-accent"> HUB</span></span></Link>

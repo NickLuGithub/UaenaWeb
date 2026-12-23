@@ -21,7 +21,7 @@ const itemLabel = (item: Row) => String(item.title ?? item.name ?? item.korean ?
 const timeLabel = (value: unknown) => typeof value === 'string' ? formatTime(value) : '—'
 const errorText = (error: Error | null) => error && <p role="alert" className="form-error">{error.message}</p>
 
-function Login({ onLogin }: { onLogin: (session: SessionInfo) => void }) {
+export function Login({ onLogin, member }: { member?:boolean; onLogin: (session: SessionInfo) => void }) {
   const mutation = useMutation({ mutationFn: (body: object) => api<SessionInfo>('/auth/login', { method: 'POST', body: JSON.stringify(body) }), onSuccess: onLogin })
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -31,7 +31,7 @@ function Login({ onLogin }: { onLogin: (session: SessionInfo) => void }) {
   return <div className="admin-login">
     <div className="detail-panel login-panel">
       <span className="feature-icon"><LockKeyhole size={23} /></span>
-      <PageTitle title="管理員登入">使用本機初始化的帳號登入 UAENA HUB。</PageTitle>
+      <PageTitle title={member?"會員登入":"管理員登入"}>{member?"登入後返回私人票夾。":"使用本機初始化的帳號登入 UAENA HUB。"}</PageTitle>
       <form onSubmit={submit} className="stack">
         <label className="form-field">電子郵件<input name="email" type="email" autoComplete="username" required /></label>
         <label className="form-field">密碼<input name="password" type="password" autoComplete="current-password" required /></label>
@@ -187,11 +187,15 @@ export function Admin({ section = 'news' }: { section?: string }) {
     </div></header>
     {errorText(logout.error)}
     {session.isPending || session.error ? <div className="container interior"><DataState loading={session.isPending} error={session.error} retry={() => void session.refetch()} /></div>
-      : session.data ? <div className="container admin-grid"><aside className="admin-nav"><h2><ClipboardList size={20} />內容管理</h2><nav aria-label="管理功能">
+      : session.data && session.data.user.role !== 'ADMIN' ? <DataState empty="此功能需要管理員權限" /> : session.data ? <div className="container admin-grid"><aside className="admin-nav"><h2><ClipboardList size={20} />內容管理</h2><nav aria-label="管理功能">
         {Object.entries(adminConfig).map(([key, config]) => <Link prefetch={false} key={key} href={`/admin/${key}`} className={key === section ? 'active' : undefined} aria-current={key === section ? 'page' : undefined}>{config.label}</Link>)}
         <Link prefetch={false} href="/admin/media" className={section === 'media' ? 'active' : undefined} aria-current={section === 'media' ? 'page' : undefined}>媒體素材</Link>
         <Link prefetch={false} href="/admin/audit" className={section === 'audit' ? 'active' : undefined} aria-current={section === 'audit' ? 'page' : undefined}>操作紀錄</Link></nav></aside>
         <main className="admin-main">{section === 'audit' ? <AuditPage /> : section === 'media' ? <AdminMediaPage csrf={session.data.csrfToken} /> : isAdminResource(section) ? <AdminResourcePage resource={section} key={section} csrf={session.data.csrfToken} /> : <DataState empty="找不到這個管理功能" />}</main>
-      </div> : <Login onLogin={loggedIn => client.setQueryData(['session'], loggedIn)} />}
+      </div> : <Login onLogin={loggedIn => {
+        client.setQueryData(['session'], loggedIn)
+        const next = new URLSearchParams(window.location.search).get('next')
+        if (next && (next === '/wallet' || next.startsWith('/wallet/'))) window.location.assign(next)
+      }} />}
   </div>
 }

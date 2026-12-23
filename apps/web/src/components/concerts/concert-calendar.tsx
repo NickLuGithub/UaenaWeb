@@ -9,7 +9,7 @@ import { ConcertAgendaRow, ConcertCalendarEvent, ConcertEventDialog } from './co
 
 const weekdays = ['日', '一', '二', '三', '四', '五', '六']
 
-function MonthJump({ month, onJump }: { month: string; onJump: (value: string) => void }) {
+export function MonthJump({ month, onJump }: { month: string; onJump: (value: string) => void }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     const fields = new FormData(event.currentTarget)
