@@ -79,10 +79,13 @@ async function processOne() {
     const page = await provider.recognizeImage(Buffer.from(job.input))
     const parser = registry.select(page.text)
     const parsedFields = parser.parse(page.text)
+    const hasText = /[\p{L}\p{N}]/u.test(page.text)
+    const hasFields = Object.keys(parsedFields).some((key) => key !== 'ticketPlatform')
+    const errorCode = !hasText ? 'NO_TEXT' : !hasFields ? 'NO_FIELDS' : null
     const lines = page.blocks?.flatMap((b) => b.paragraphs.flatMap((p) => p.lines)) ?? []
     const fieldConfidence = Object.fromEntries(
-      Object.keys(parsedFields).map((key) => {
-        const line = lines.find((l) => key in parser.parse(l.text))
+      Object.entries(parsedFields).map(([key, value]) => {
+        const line = lines.find((l) => parser.parse(l.text)[key as keyof typeof parsedFields] === value)
         return [key, line && line.confidence >= Number(process.env.OCR_THRESHOLD || 85) ? '已辨識' : '需要確認']
       }),
     )
@@ -94,7 +97,7 @@ async function processOne() {
           ...provider.getEngineInfo(),
           completedAt: new Date(),
           leaseExpiresAt: null,
-          errorCode: null,
+          errorCode,
         },
       })
       if (changed.count)

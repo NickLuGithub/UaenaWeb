@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { api } from '../lib/api'
 import { Button } from '../components/ui/button'
@@ -13,6 +13,9 @@ export function upload(url: string, csrf: string, file: Blob) {
 }
 export function PrivatePreview({ url }: { url: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const region = useId()
+  const [zoomed, setZoomed] = useState(false)
+  const [loadFailed, setLoadFailed] = useState(false)
   useEffect(() => {
     const image = new Image()
     image.onload = () => {
@@ -21,38 +24,60 @@ export function PrivatePreview({ url }: { url: string }) {
       el.width = image.width
       el.height = image.height
       el.getContext('2d')?.drawImage(image, 0, 0)
+      setLoadFailed(false)
     }
+    image.onerror = () => setLoadFailed(true)
     image.src = '/api/v1/wallet/' + url
     return () => {
       image.onload = null
+      image.onerror = null
     }
   }, [url])
-  return <canvas ref={canvas} aria-label="私人票券預覽" />
+  return (
+    <>
+      <Button variant="outline" aria-controls={region} disabled={loadFailed} onClick={() => setZoomed((value) => !value)}>
+        {zoomed ? '還原私人預覽' : '放大私人預覽（2 倍）'}
+      </Button>
+      <div id={region} className="wallet-crop-preview" role="region" aria-label="私人票券照片" data-zoomed={zoomed}
+        tabIndex={zoomed && !loadFailed ? 0 : undefined}>
+        <canvas ref={canvas} aria-label="私人票券預覽" style={loadFailed ? { display: 'none' } : undefined} />
+        {loadFailed && <p role="alert">無法載入私人照片。請確認照片仍在保留期限內。</p>}
+      </div>
+    </>
+  )
 }
 export function Scan({ csrf }: { csrf: string }) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  const selection = useRef(0)
   const [photo, setPhoto] = useState<HTMLImageElement>()
   const [error, setError] = useState('')
   const [rotation, rotate] = useState(0)
   const [crop, setCrop] = useState([0, 0, 0, 0])
+  const [zoomed, setZoomed] = useState(false)
   function select(file?: File) {
     if (!file) return
+    const current = ++selection.current
     setError('')
+    setPhoto(undefined)
     const image = new Image()
     const reader = new FileReader()
     image.onload = () => {
+      if (current !== selection.current) return
       if (image.width * image.height > 50000000) return setError('照片過大，請先縮小')
       rotate(0)
       setCrop([0, 0, 0, 0])
+      setZoomed(false)
       setPhoto(image)
     }
     image.onerror = () => {
-      setError('無法開啟，請改選 JPEG 或 PNG')
+      if (current === selection.current) setError('無法開啟，請改選 JPEG、PNG 或 WebP')
     }
     reader.onload = () => {
-      image.src = String(reader.result)
+      if (current === selection.current) image.src = String(reader.result)
     }
-    reader.onerror = () => setError('無法讀取照片')
+    reader.onerror = () => {
+      if (current === selection.current) setError('無法讀取照片')
+    }
     reader.readAsDataURL(file)
   }
   useEffect(() => {
@@ -93,6 +118,7 @@ export function Scan({ csrf }: { csrf: string }) {
               className="sr-only"
               type="file"
               accept="image/*"
+              disabled={job.isPending}
               capture={camera ? 'environment' : undefined}
               onChange={(e) => {
                 select(e.target.files?.[0])
@@ -105,16 +131,30 @@ export function Scan({ csrf }: { csrf: string }) {
       <small>相機需要裝置支援。若未授權或無法啟動，請改從相簿選取。</small>
       {photo && (
         <>
-          <canvas ref={canvas} aria-label="裁切預覽" />
-          <Button
-            variant="outline"
-            onClick={() => {
-              rotate((rotation + 1) % 4)
-              setCrop([0, 0, 0, 0])
-            }}
+          <div className="editor-actions">
+            <Button variant="outline" aria-controls="wallet-crop-preview" onClick={() => setZoomed((value) => !value)}>
+              {zoomed ? '還原裁切預覽' : '放大裁切預覽（2 倍）'}
+            </Button>
+            <Button
+              variant="outline"
+              onClick={() => {
+                rotate((rotation + 1) % 4)
+                setCrop([0, 0, 0, 0])
+              }}
+            >
+              向右旋轉 90°
+            </Button>
+          </div>
+          <div
+            id="wallet-crop-preview"
+            className="wallet-crop-preview"
+            role="region"
+            aria-label="裁切預覽範圍"
+            tabIndex={zoomed ? 0 : undefined}
+            data-zoomed={zoomed}
           >
-            向右旋轉 90°
-          </Button>
+            <canvas ref={canvas} aria-label="裁切預覽" />
+          </div>
           <div className="admin-form">
             {['左', '上', '右', '下'].map((name, i) => (
               <label className="form-field" key={name}>

@@ -4,6 +4,10 @@
 
 - [x] 共用工作階段、MEMBER 與 ADMIN 權限隔離、私人 CRUD、照片與資料遷移。
 - [x] 掃描、裁切、本地 Tesseract Worker、ibon 解析、場次比對、確認與重複防護。
+- [x] 修正 ibon 中英欄位標點與換行漏填，新增上傳前兩倍裁切預覽及辨識狀況提示。
+- [x] 提供清晰私人預覽，擴充任意藝人的中英票券欄位，確認後建立帳號行程與合併同場票券。
+- [x] 以隔離 Docker 驗證行程遷移回填、帳號隔離、23 項單元測試及 Chromium、Firefox、WebKit 票夾回歸。
+- [x] 以合成中英文字圖在 Linux ARM64 容器驗證 21 項單元測試、OCR 與逾時整合測試，以及 Chromium、Firefox、WebKit 的票夾回歸。
 - [x] 卡片與列表、篩選、個人月曆與原幣支出。
 - [x] Linux ARM64 容器執行型別、Lint、政策、API 與 Web 建置、19 項單元測試、隔離 PostgreSQL 整合測試及三引擎手機尺寸深色 E2E。
 - [x] 隔離 PostgreSQL dump 還原後確認總計 15 張、7 張 OCR、票面合計 TWD 25,200。重啟 API 與 Worker 後重跑 E2E。

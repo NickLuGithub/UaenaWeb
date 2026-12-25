@@ -80,6 +80,7 @@ export function jobs(app: FastifyInstance, owner: (req: FastifyRequest) => strin
           engine: true,
           attempts: true,
           maxAttempts: true,
+          errorCode: true,
           result: true,
           ticket: { select: { id: true } },
         },
@@ -88,15 +89,13 @@ export function jobs(app: FastifyInstance, owner: (req: FastifyRequest) => strin
       if (job.expiresAt <= new Date() && !job.ticket) return { status: 'EXPIRED' }
       return job
     })
-  app.get('/ocr/jobs/:id/preview', route('模糊預覽'), async (req, reply) => {
+  app.get('/ocr/jobs/:id/preview', route('清晰私人預覽'), async (req, reply) => {
     const job = await db.ocrJob.findFirst({
       where: { id: key(req), userId: owner(req), expiresAt: { gt: new Date() } },
       select: { input: true },
     })
     if (!job?.input) throw notFound()
-    return reply
-      .type('image/jpeg')
-      .send(await sharp(job.input).resize(48, 48, { fit: 'inside' }).blur(3).jpeg().toBuffer())
+    return reply.type('image/jpeg').send(Buffer.from(job.input))
   })
   for (const action of ['cancel', 'retry'])
     app.post('/ocr/jobs/:id/' + action, route('取消或重試'), async (req, reply) => {

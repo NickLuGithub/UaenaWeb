@@ -130,6 +130,7 @@ model Concert {
   isDemo Boolean @default(false)
   ticketSales TicketSale[]
   userTickets UserTicket[]
+  userConcerts UserConcert[]
   posterId String? @db.Uuid
   poster MediaAsset? @relation(fields: [posterId], references: [id], onDelete: SetNull)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
@@ -245,6 +246,7 @@ model User {
   sessions Session[]
   jobs OcrJob[]
   tickets UserTicket[]
+  concerts UserConcert[]
   auditLogs AuditLog[]
   createdAt DateTime @default(now()) @db.Timestamptz(3)
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
@@ -259,6 +261,29 @@ enum UserTicketStatus {
   ARCHIVED
 }
 
+model UserConcert {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @db.Uuid
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  concertId String? @db.Uuid
+  concert Concert? @relation(fields: [concertId], references: [id], onDelete: SetNull)
+  eventName String
+  artistName String
+  venueName String?
+  city String?
+  countryCode String? @db.Char(2)
+  eventDate DateTime? @db.Date
+  eventLocalTime String?
+  eventStartAt DateTime? @db.Timestamptz(3)
+  eventTimeZone String?
+  tickets UserTicket[]
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @db.Timestamptz(3)
+  @@unique([id, userId])
+  @@index([userId, eventDate])
+  @@index([userId, concertId])
+}
+
 model UserTicket {
   jobId String? @unique @db.Uuid
   job OcrJob? @relation(fields:[jobId],references:[id])
@@ -267,6 +292,8 @@ model UserTicket {
   id String @id @default(uuid()) @db.Uuid
   userId String @db.Uuid
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userConcertId String? @db.Uuid
+  userConcert UserConcert? @relation(fields: [userConcertId, userId], references: [id, userId], onDelete: NoAction)
   concertId String? @db.Uuid
   concert Concert? @relation(fields: [concertId], references: [id], onDelete: SetNull)
   artistId String? @db.Uuid
@@ -278,6 +305,7 @@ model UserTicket {
   city String?
   venueName String?
   eventDate DateTime? @db.Date
+  eventLocalTime String?
   eventStartAt DateTime? @db.Timestamptz(3)
   eventTimeZone String?
   ticketPlatform String?
@@ -306,6 +334,7 @@ model UserTicket {
   updatedAt DateTime @updatedAt @db.Timestamptz(3)
   @@index([userId, eventDate])
   @@index([userId, concertId])
+  @@index([userConcertId, userId])
 }
 
 model Role {

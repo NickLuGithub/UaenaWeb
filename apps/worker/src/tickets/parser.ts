@@ -1,10 +1,17 @@
 /** 解析器只回傳候選欄位，不保留 OCR 原文或視其為使用者確認的資料。 */
 export type TicketFields = {
   eventName?: string
+  artistName?: string
+  city?: string
+  countryCode?: string
+  eventTimeZone?: string
+  eventType?: string
   eventDate?: string
   eventTime?: string
   venueName?: string
   section?: string
+  floor?: string
+  isStanding?: boolean
   row?: string
   seat?: string
   admissionNumber?: string
@@ -12,6 +19,11 @@ export type TicketFields = {
   currency?: string
   ticketType?: string
   ticketPlatform?: string
+  ticketIssuer?: string
+  serviceFee?: string
+  otherFee?: string
+  actualPaidAmount?: string
+  actualPaidCurrency?: string
 }
 
 export interface TicketParser {
@@ -46,6 +58,84 @@ function capture(text: string, pattern: RegExp): string | undefined {
   return value || undefined
 }
 
+const textLabels = {
+  eventName: '活動名稱|節目名稱|演唱會名稱|CONCERT NAME|EVENT NAME|EVENT',
+  artistName: '演出藝人|表演者|藝人(?:名稱)?|歌手|ARTIST(?: NAME)?|PERFORMER|HEADLINER',
+  venueName: '演出場館|場館|場地|地點|VENUE',
+  city: '城市|CITY',
+  countryCode: '國家(?:代碼)?|COUNTRY(?: CODE)?',
+  eventTimeZone: '時區|TIME ?ZONE|TZ',
+  eventType: '活動類型|EVENT TYPE',
+  section: '區域|區位|座位區|SECTION|BLOCK',
+  floor: '樓層|FLOOR|LEVEL',
+  row: '排數|ROW',
+  seat: '座號|座位|SEAT(?: NO\\.?)?',
+  admissionNumber: '入場序號|入場號碼|ADMISSION (?:NO\\.?|NUMBER)',
+  ticketType: '票種|TICKET TYPE',
+  ticketPlatform: '售票平台|TICKET PLATFORM|PLATFORM',
+  ticketIssuer: '發行來源|發行者|TICKET ISSUER|ISSUER',
+}
+const dateLabel = '演出日期|活動日期|開演日期|日期|SHOW DATE|EVENT DATE|DATE'
+const timeLabel = '演出時間|開演時間|開演|時間|SHOW TIME|START TIME|TIME'
+const priceLabel = '票面價格|票價|FACE VALUE|TICKET PRICE|PRICE'
+const misreadPriceLabel = '絡價'
+const currencyLabel = '幣別|貨幣|CURRENCY'
+const serviceFeeLabel = '手續費|SERVICE FEE'
+const otherFeeLabel = '其他費用|OTHER FEE'
+const paidLabel = '實際入帳金額|實付金額|AMOUNT PAID'
+const paidCurrencyLabel = '入帳幣別|實付幣別|PAID CURRENCY'
+const standingLabel = '座位類型|席別|SEATING'
+const labels = [
+  ...Object.values(textLabels), dateLabel, timeLabel, priceLabel, misreadPriceLabel, currencyLabel,
+  serviceFeeLabel, otherFeeLabel, paidLabel, paidCurrencyLabel, standingLabel,
+].join('|')
+const labelWithSeparator = new RegExp('^(' + labels + ')[ \\t]*(?::|[;·‧•。]|\\.{1,3})[ \\t]*', 'i')
+const knownLabel = new RegExp('^(?:' + labels + ')(?:[ \\t]*:|[ \\t]*$)', 'i')
+const blankLabel = new RegExp('^(?:' + labels + '):[ \\t]*$', 'i')
+const currencies = new Set(Intl.supportedValuesOf('currency'))
+const timeZones = new Set([...Intl.supportedValuesOf('timeZone'), 'Asia/Taipei', 'UTC'])
+const currencySymbols: Record<string, string> = { 'NT$': 'TWD', NT: 'TWD', 'US$': 'USD', 'HK$': 'HKD', 'JP¥': 'JPY', 'CN¥': 'CNY', '₩': 'KRW', '€': 'EUR' }
+const countries: Record<string, string> = {
+  臺灣: 'TW', 台灣: 'TW', TAIWAN: 'TW', 日本: 'JP', JAPAN: 'JP',
+  韓國: 'KR', 南韓: 'KR', 'SOUTH KOREA': 'KR', 香港: 'HK', 'HONG KONG': 'HK',
+  'UNITED STATES': 'US', 'UNITED KINGDOM': 'GB', SINGAPORE: 'SG',
+}
+
+function readLabel(text: string, label: string, separator: 'required' | 'optional' = 'required') {
+  const value = capture(text, new RegExp('^(?:' + label + ')' +
+    (separator === 'required' ? '[ \\t]*:[ \\t]*' : '(?:[ \\t]*:[ \\t]*|[ \\t]+)') + '([^\\n]+)', 'im'))
+  return value && value.length <= 200 ? value : undefined
+}
+
+function parseCurrency(value?: string) {
+  const code = value?.trim().toUpperCase()
+  return code ? currencySymbols[code] ?? (currencies.has(code) ? code : undefined) : undefined
+}
+
+function parseAmount(value?: string) {
+  const match = value?.match(
+    /^(?:([A-Z]{3}|NT\$?|US\$|HK\$|JP¥|CN¥|[€₩$¥])\s*)?(\d{1,3}(?:,\d{3})+|\d{1,10})(\.\d{1,2})?(?:\s*([A-Z]{3}|元))?$/i,
+  )
+  if (!match) return {}
+  const amount = (match[2]! + (match[3] || '')).replace(/,/g, '')
+  if (!/^\d{1,10}(?:\.\d{1,2})?$/.test(amount)) return {}
+  const prefix = parseCurrency(match[1]), suffix = parseCurrency(match[4])
+  return { amount, currency: prefix && suffix && prefix !== suffix ? undefined : prefix ?? suffix }
+}
+
+function parseTime(value?: string) {
+  const clock = value?.match(/^([0-2]?\d):([0-5]\d)(?:[ \t]*(AM|PM))?(?=[ \t]|$)/i)
+  if (!clock) return undefined
+  const hour = Number(clock[1])
+  const period = clock[3]?.toUpperCase()
+  if (period ? hour < 1 || hour > 12 : hour > 23) return undefined
+  const localHour = period ? (hour % 12) + (period === 'PM' ? 12 : 0) : hour
+  return String(localHour).padStart(2, '0') + ':' + clock[2]
+}
+function readTime(text: string) {
+  return parseTime(capture(text, new RegExp('^(?:' + timeLabel + ')(?:[ \\t]*:[ \\t]*|[ \\t]+)(\\d[^\\n]*)', 'im')))
+}
+
 export class GenericTicketParser implements TicketParser {
   readonly type: string = 'generic'
   detect(text: string): boolean {
@@ -55,30 +145,58 @@ export class GenericTicketParser implements TicketParser {
     return text.normalize('NFKC').replace(/\r\n?/g, '\n')
   }
   parse(input: string): TicketFields {
-    const text = this.normalize(input)
-    const dateText = capture(
-      text,
-      /(?:日期|演出日期|活動日期|DATE)\s*[:：]?\s*((?:(?:民國|西元)\s*)?\d{2,4}\s*(?:年|[/.-])\s*\d{1,2}\s*(?:月|[/.-])\s*\d{1,2}\s*日?)/i,
-    )
-    const time = capture(text, /(?:時間|開演|演出時間|TIME)\s*[:：]?\s*([0-2]?\d:[0-5]\d)/i)
-    const amount = capture(text, /(?:票價|PRICE)\s*[:：]?\s*(?:(?:NT\$?|TWD)\s*)?([\d,]+(?:\.\d{1,2})?)/i)
-    const validAmount =
-      amount && /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d{1,2})?$/.test(amount) ? amount.replace(/,/g, '') : undefined
-    const fields: TicketFields = {
-      eventName: capture(text, /(?:活動名稱|節目名稱|EVENT)\s*[:：]\s*([^\n]+)/i),
-      eventDate: dateText ? normalizeTicketDate(dateText) : undefined,
-      eventTime: time && Number(time.split(':')[0]) < 24 ? time.padStart(5, '0') : undefined,
-      venueName: capture(text, /(?:場館|地點|VENUE)\s*[:：]\s*([^\n]+)/i),
-      section: capture(text, /(?:區域|區位|SECTION)\s*[:：]\s*([^\n]+)/i),
-      row: capture(text, /(?:排數|ROW)\s*[:：]?\s*([\w-]+)/i) ?? capture(text, /(?:^|\s)([\w-]+)\s*排(?:\s|$)/i),
-      seat:
-        capture(text, /(?:座號|座位|SEAT)\s*[:：]?\s*([\w-]+)/i) ??
-        capture(text, /(?:^|\s)([\w-]+)\s*號(?:\s|$)/i),
-      admissionNumber: capture(text, /(?:入場序號|入場號碼)\s*[:：]?\s*([\w-]+)/i),
-      ticketPrice: validAmount,
-      currency: validAmount && /(?:票價|PRICE)\s*[:：]?\s*(?:NT\$?|TWD)\s*[\d,]/i.test(text) ? 'TWD' : undefined,
-      ticketType: capture(text, /(?:票種|TICKET TYPE)\s*[:：]\s*([^\n]+)/i),
+    const lines = this.normalize(input)
+      .replace(/(?<=\p{Script=Han})[ \t]+(?=\p{Script=Han})/gu, '')
+      .split('\n')
+      .map((line) => line.trim())
+      .filter(Boolean)
+      // OCR 常把冒號讀成點或分號。只有已知的行首欄位可套用這項修正。
+      .map((line) => line.replace(labelWithSeparator, '$1: '))
+    for (let index = 0; index < lines.length - 1; index++) {
+      const line = lines[index]!, next = lines[index + 1]!
+      if (blankLabel.test(line) && !knownLabel.test(next)) {
+        lines[index] = line + next
+        lines[index + 1] = ''
+      }
     }
+    const text = lines.filter((line) => !blankLabel.test(line)).join('\n')
+    const fields: TicketFields = Object.fromEntries(
+      Object.entries(textLabels).map(([key, label]) => [key, readLabel(text, label)]),
+    )
+    const rawCountry = fields.countryCode?.toUpperCase()
+    fields.countryCode = rawCountry && (countries[rawCountry] ?? (/^[A-Z]{2}$/.test(rawCountry) ? rawCountry : undefined))
+    if (!fields.eventTimeZone || !timeZones.has(fields.eventTimeZone)) fields.eventTimeZone = undefined
+    const printedDate = readLabel(text, dateLabel, 'optional')
+    const dateText = printedDate?.match(
+      /^(?:(?:民國|西元)\s*)?\d{2,4}\s*(?:年|[/.-])\s*\d{1,2}\s*(?:月|[/.-])\s*\d{1,2}(?!\d)\s*日?/,
+    )?.[0]
+    fields.eventDate = dateText ? normalizeTicketDate(dateText) : undefined
+    const afterDate = dateText && printedDate?.slice(dateText.length).trim()
+    fields.eventTime = readTime(text) ?? (afterDate ? readTime(afterDate) : undefined)
+    fields.eventName ??= lines.find(
+      (line) => !knownLabel.test(line) && /演唱會|音樂會|\bconcert\b|\bworld tour\b/i.test(line) &&
+        line.length <= 100 && !/\d{9}/.test(line),
+    )
+    fields.venueName ??= capture(text, /^([^\n:]{1,35}(?:巨蛋|體育館|體育場|展演中心|Arena))\s*$/im)
+    fields.row ??= readLabel(text, textLabels.row, 'optional') ?? capture(text, /(?:^|\s)([\w-]+)\s*排(?:\s|$)/i)
+    fields.seat ??= readLabel(text, textLabels.seat, 'optional') ?? capture(text, /(?:^|\s)([\w-]+)\s*號(?:\s|$)/i)
+    fields.admissionNumber ??= readLabel(text, textLabels.admissionNumber, 'optional')
+    const standing = readLabel(text, standingLabel) ?? fields.ticketType
+    if (standing && /^(?:站席|搖滾站區|standing)(?:$|\s)/i.test(standing)) fields.isStanding = true
+
+    const printedPrice = parseAmount(readLabel(text, priceLabel, 'optional'))
+    const recoveredPrice = parseAmount(readLabel(text, misreadPriceLabel))
+    const price = !printedPrice.amount && recoveredPrice.currency ? recoveredPrice : printedPrice
+    const serviceFee = parseAmount(readLabel(text, serviceFeeLabel, 'optional'))
+    const otherFee = parseAmount(readLabel(text, otherFeeLabel, 'optional'))
+    const currency = parseCurrency(readLabel(text, currencyLabel)) ?? price.currency ?? serviceFee.currency ?? otherFee.currency
+    fields.currency = currency
+    fields.ticketPrice = !price.currency || price.currency === currency ? price.amount : undefined
+    fields.serviceFee = !serviceFee.currency || serviceFee.currency === currency ? serviceFee.amount : undefined
+    fields.otherFee = !otherFee.currency || otherFee.currency === currency ? otherFee.amount : undefined
+    const paid = parseAmount(readLabel(text, paidLabel, 'optional'))
+    fields.actualPaidAmount = paid.amount
+    fields.actualPaidCurrency = paid.currency ?? parseCurrency(readLabel(text, paidCurrencyLabel))
     return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined)) as TicketFields
   }
   validate(fields: TicketFields): string[] {
@@ -116,13 +234,8 @@ export class IbonTicketParser extends GenericTicketParser {
       fields.row = place[2]
       fields.seat = place[3]
     }
-    fields.eventName ??= normalized
-      .split('\n')
-      .map((l) => l.trim())
-      .find((l) => /演唱會|音樂會|concert|world tour/i.test(l) && l.length <= 100 && !/\d{9}/.test(l))
-    fields.venueName ??= capture(normalized, /^([^\n:]{1,35}(?:巨蛋|體育館|體育場|展演中心|Arena))\s*$/im)
-    const price = capture(normalized, /(?:NT\$|TWD)\s*((?:\d{1,3}(?:,\d{3})+|\d{1,8})(?:\.\d{1,2})?)(?![\d,])/i)
-    if (price && !fields.ticketPrice) {
+    const price = capture(normalized, /^[ \t]*(?:NT\$|TWD)[ \t]*((?:\d{1,3}(?:,\d{3})+|\d{1,8})(?:\.\d{1,2})?)[ \t]*$/im)
+    if (price && !fields.ticketPrice && (!fields.currency || fields.currency === 'TWD')) {
       fields.ticketPrice = price.replace(/,/g, '')
       fields.currency = 'TWD'
     }

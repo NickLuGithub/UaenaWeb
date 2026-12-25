@@ -1,18 +1,23 @@
 import { test, expect } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 
-test('會員手機深色票夾與離線 OCR', async ({ page }) => {
+test('會員手機深色票夾與離線 OCR', async ({ page }, testInfo) => {
   test.skip(!process.env.WALLET_TEST_PASSWORD_FILE, '限隔離環境')
   test.setTimeout(120000)
   page.setDefaultTimeout(15000)
   await page.setViewportSize({ width: 375, height: 812 })
   await page.emulateMedia({ colorScheme: 'dark' })
   const image = await page.context().newPage()
-  await image.setViewportSize({ width: 1050, height: 650 })
+  const seat = { chromium: '005', firefox: '006', webkit: '007' }[testInfo.project.name] ?? '008'
+  await image.setViewportSize({ width: 2700, height: 1400 })
   await image.setContent(
-    '<body style="padding:30px;font-size:44px;line-height:1.6">TEST ibon<br>EVENT: TEST LIVE<br>DATE: 2027/05/16<br>VENUE: TEST HALL<br>ROW: 03<br>SEAT: 005<br>PRICE: TWD 3,600</body>',
+    '<body style="margin:90px;font:32px/1.6 Noto Sans CJK TC, sans-serif"><div style="font-size:36px">TEST OCR 文字測試</div><p>活動名稱：星光之夜 TEST LIVE</p><p>ARTIST: TEST ARTIST</p><p>場館：測試展演中心 TEST HALL</p><p>演出日期：2027/05/16　TIME: 19:30</p><div style="position:absolute;left:1820px;top:710px"><p>SECTION: A2區</p><p>03排 ' + seat + '號</p><p>票價：TWD 3,600</p></div></body>',
   )
-  const buffer = await image.screenshot()
+  const buffer = await image.screenshot({ scale: 'css' })
+  await image.setContent('<body> </body>')
+  const blank = await image.screenshot({ scale: 'css' })
+  await image.setContent('<body style="margin:120px;font:60px sans-serif">TEST ibon</body>')
+  const platformOnly = await image.screenshot({ scale: 'css' })
   await image.close()
   await page.goto('/wallet/new')
   await page.getByLabel('電子郵件').fill(process.env.WALLET_TEST_EMAIL || 'wallet@test.invalid')
@@ -31,17 +36,79 @@ test('會員手機深色票夾與離線 OCR', async ({ page }) => {
   await expect(page.locator('.wallet-ticket')).toContainText('臺北')
   await page.goto('/wallet')
   await page.getByText('掃描票券', { exact: true }).click()
-  await page.locator('input[type=file]').last().setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer })
-  await click('開始辨識')
-  await expect(page.getByRole('status').first()).toBeVisible()
+  const upload = async (picture: Buffer) => {
+    await page.locator('input[type=file]').last().setInputFiles({ name: 'test.png', mimeType: 'image/png', buffer: picture })
+  }
+  const startOcr = async () => {
+    const response = page.waitForResponse(
+      (request) => request.url().endsWith('/api/v1/wallet/ocr/jobs') && request.request().method() === 'POST',
+    )
+    await click('開始辨識')
+    expect((await response).status()).toBe(202)
+    await page.waitForURL('**/wallet/import/*')
+  }
+  await upload(buffer)
+  const preview = page.getByRole('region', { name: '裁切預覽範圍' })
+  const canvas = preview.getByLabel('裁切預覽')
+  await expect(canvas).toHaveJSProperty('width', 2700)
+  await page.getByRole('slider', { name: /左側裁切/ }).press('ArrowRight')
+  await expect(canvas).toHaveJSProperty('width', 2673)
+  const width = await canvas.evaluate((element: HTMLCanvasElement) => element.width)
+  await click('放大裁切預覽（2 倍）')
+  expect(await preview.evaluate((element) => element.scrollWidth)).toBeGreaterThan(
+    await preview.evaluate((element) => element.clientWidth),
+  )
+  await expect(canvas).toHaveJSProperty('width', width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+  await click('還原裁切預覽')
+  await expect(preview).toHaveAttribute('data-zoomed', 'false')
+  await startOcr()
   await expect(field('eventDate')).toHaveValue('2027-05-16', { timeout: 90000 })
-  await field('eventName').fill('TEST 校正 ' + Date.now())
-  await field('artistName').fill('TEST')
-  await field('currency').fill('TWD')
+  await expect(field('eventName')).toHaveValue('星光之夜 TEST LIVE')
+  await expect(field('artistName')).toHaveValue('TEST ARTIST')
+  await expect(field('venueName')).toHaveValue('測試展演中心 TEST HALL')
+  await expect(field('seat')).toHaveValue(seat)
+  await expect(field('eventTime')).toHaveValue('19:30')
+  await expect(field('currency')).toHaveValue('TWD')
+  await expect(page.getByLabel('私人票券預覽')).toHaveJSProperty('width', 2673)
+  await click('放大私人預覽（2 倍）')
+  await expect(page.getByRole('region', { name: '私人票券照片' })).toHaveAttribute('data-zoomed', 'true')
   await click('確認新增票券')
-  await expect(page.locator('.wallet-ticket')).toContainText('TEST 校正')
+  await expect(page.locator('.wallet-ticket')).toContainText('星光之夜 TEST LIVE')
+  await page.getByRole('link', { name: '查看這場演唱會' }).click()
+  await expect(page.getByRole('heading', { name: '星光之夜 TEST LIVE', level: 1 })).toBeVisible()
+  const eventUrl = page.url()
+  await page.goto('/wallet/new')
+  await field('eventName').fill('星光之夜 TEST LIVE')
+  await field('artistName').fill('TEST ARTIST')
+  await field('eventDate').fill('2027-05-16')
+  await field('eventTime').fill('19:30')
+  await field('venueName').fill('測試展演中心 TEST HALL')
+  const companionSeat = '1' + seat
+  await field('seat').fill(companionSeat)
+  await click('儲存')
+  await page.getByRole('link', { name: '查看這場演唱會' }).click()
+  await expect(page).toHaveURL(eventUrl)
+  const concertTickets = page.getByRole('region', { name: '這場演唱會的票券' })
+  await expect(concertTickets).toContainText(seat + ' 號')
+  await expect(concertTickets).toContainText(companionSeat + ' 號')
   await page.goto('/wallet')
   await click('我的行程')
+  await page.getByLabel('年份', { exact: true }).fill('2027')
+  await page.getByLabel('月份', { exact: true }).selectOption('05')
+  await click('跳轉')
+  await expect(page.getByRole('link', { name: /星光之夜 TEST LIVE ×/ })).toHaveCount(1)
   await expect(page.locator('.wallet-month')).toBeVisible()
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
+
+  for (const [picture, message] of [[blank, '未讀到文字'], [platformOnly, '已讀到文字，但無法帶入票券欄位']] as const) {
+    await page.goto('/wallet/scan')
+    await upload(picture)
+    await startOcr()
+    await expect(page.getByRole('status')).toContainText(message, { timeout: 30000 })
+    await expect(field('eventName')).toBeEditable()
+    await expect(page.getByRole('link', { name: '重新掃描' })).toBeVisible()
+    await click('取消並刪除暫存照片')
+    await page.waitForURL('**/wallet')
+  }
 })

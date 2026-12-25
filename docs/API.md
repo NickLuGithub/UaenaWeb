@@ -7,13 +7,18 @@
 | GET、POST | /tickets |
 | GET、PATCH、DELETE | /tickets/:id |
 | GET | /statistics、/concerts |
+| GET | /events/:id（帳號專屬行程與同場票券） |
 | GET、POST | /ocr/jobs |
 | GET | /ocr/jobs/:id、/ocr/jobs/:id/result、/ocr/jobs/:id/preview |
 | POST | /ocr/jobs/:id/cancel、/ocr/jobs/:id/retry、/ocr/jobs/:id/confirm |
 | GET、POST | /tickets/:id/attachments |
 | GET、DELETE | /attachments/:id |
 
-票券列表使用 page、limit。PATCH 送完整表單。照片 POST 直接送影像位元組與對應 Content-Type。建立任務回傳 202，輪詢直到 NEEDS_REVIEW。確認送校正後的完整表單，keepPhoto 預設 false。疑似重複回傳 409，使用者同意後才帶 allowDuplicate。
+票券列表使用 page、limit。PATCH 送完整表單。照片 POST 直接送影像位元組與對應 Content-Type。建立任務回傳 202，輪詢直到任務完成或失敗。確認送校正後的完整表單，keepPhoto 預設 false。疑似重複回傳 409，使用者同意後才帶 allowDuplicate。
+
+進度及結果端點以 `errorCode` 提供辨識狀況。`NEEDS_REVIEW` 時可為 `NO_TEXT`（未辨識到文字）或 `NO_FIELDS`（未能帶入欄位），仍可手動填寫並確認。`FAILED` 時可為 `TIMEOUT` 或 `OCR_FAILED`。
+
+建立或確認票券會一併建立或關聯帳號行程。回應的 `userConcertId` 指向帳號專屬行程，`concertId` 是選填的公開場次關聯。時區未知時可用 `eventLocalTime` 讀取已保存的票面時分。OCR 預覽端點以 JPEG 回傳清晰裁切圖。
 
 所有內容與登入端點使用 `/api/v1`。運作狀態端點位於 `/health/live` 與 `/health/ready`。在本機啟動後，[Swagger UI](http://localhost:8080/api/v1/docs/) 提供互動介面，[JSON 規格](http://localhost:8080/api/v1/docs/json) 可另行讀取。
 

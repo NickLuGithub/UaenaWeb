@@ -1,4 +1,5 @@
 import type { FastifyInstance, FastifyRequest } from 'fastify'
+import type { Prisma } from '@prisma/client'
 import { db } from '@uaena/database'
 import { id, paging } from '@uaena/validation'
 import { z } from 'zod'
@@ -87,6 +88,9 @@ const serialize = <T extends { eventDate: Date | null }>(ticket: T) => ({
   ...ticket,
   eventDate: ticket.eventDate?.toISOString().slice(0, 10) ?? null,
 })
+const itineraryGroup = {
+  select: { eventName: true, eventDate: true, countryCode: true },
+}
 
 export function registerWallet(app: FastifyInstance, origin: string) {
   async function session(req: FastifyRequest, write = false) {
@@ -130,7 +134,7 @@ export function registerWallet(app: FastifyInstance, origin: string) {
           if (['CANCELLED', 'REFUNDED'].includes(t.ticketStatus)) continue
           const day = t.eventDate?.toISOString().slice(0, 10)
           const group =
-            t.concertId || JSON.stringify([day, t.artistName, t.eventName, t.venueName, t.city, t.eventStartAt])
+            t.userConcertId || t.concertId || JSON.stringify([day, t.artistName, t.eventName, t.venueName, t.city, t.eventStartAt])
           if (t.ticketStatus === 'ATTENDED') attended.add(group)
           if (
             t.ticketStatus === 'PURCHASED' &&
@@ -166,6 +170,7 @@ export function registerWallet(app: FastifyInstance, origin: string) {
           [
             db.userTicket.findMany({
               where,
+              include: { userConcert: itineraryGroup },
               orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
               skip: (page - 1) * limit,
               take: limit,
@@ -183,6 +188,16 @@ export function registerWallet(app: FastifyInstance, origin: string) {
         if (!ticket) throw notFound()
         return serialize(ticket)
       })
+      wallet.get('/events/:id', privateRoute('讀取自己的演唱會與票券'), async (req) => {
+        const userId = owner(req)
+        const event = await db.userConcert.findFirst({
+          where: { id: key(req), userId },
+          include: { tickets: { where: { userId }, orderBy: { createdAt: 'asc' } } },
+        })
+        if (!event) throw notFound()
+        const { tickets, ...details } = event
+        return { ...serialize(details), tickets: tickets.map(serialize) }
+      })
       for (const path of ['/tickets', '/ocr/jobs/:id/confirm'])
         wallet.post(path, privateRoute('確認並新增私人票券'), async (req, reply) => {
           const userId = owner(req)
@@ -191,7 +206,7 @@ export function registerWallet(app: FastifyInstance, origin: string) {
             .safeExtend({ keepPhoto: z.boolean().optional(), allowDuplicate: z.boolean().optional() })
             .parse(req.body)
           const result = await db.$transaction(async (tx) => {
-            await tx.$queryRaw`SELECT id FROM "User" WHERE id=${userId}::uuid FOR UPDATE`
+            await lockWallet(tx, userId)
             if (jobId) {
               const existing = await tx.userTicket.findFirst({ where: { jobId, userId } })
               if (existing) return serialize(existing)
@@ -204,13 +219,12 @@ export function registerWallet(app: FastifyInstance, origin: string) {
               : null
             if (jobId && !job?.input) throw notFound()
             const data = await prepare(tx, values)
+            const userConcertId = await resolveUserConcert(tx, userId, data)
             if (!allowDuplicate) {
               const duplicate = await tx.userTicket.findFirst({
                 where: {
                   userId,
-                  ...(data.concertId
-                    ? { concertId: data.concertId }
-                    : { eventDate: data.eventDate, eventName: data.eventName, artistName: data.artistName }),
+                  userConcertId,
                   section: data.section ?? null,
                   row: data.row ?? null,
                   seat: data.seat ?? null,
@@ -239,7 +253,7 @@ export function registerWallet(app: FastifyInstance, origin: string) {
               await tx.ocrResult.deleteMany({ where: { jobId: job.id } })
             }
             const ticket = await tx.userTicket.create({
-              data: { ...data, userId, jobId, corrections, importMethod: job ? 'OCR' : 'MANUAL' },
+              data: { ...data, userId, userConcertId, jobId, corrections, importMethod: job ? 'OCR' : 'MANUAL' },
             })
             if (keepPhoto && job?.input)
               await tx.ticketAttachment.create({
@@ -263,15 +277,20 @@ export function registerWallet(app: FastifyInstance, origin: string) {
         const data = ticketInput.parse(req.body)
         return serialize(
           await db.$transaction(async (tx) => {
-            const updated = await tx.userTicket.updateMany({
+            await lockWallet(tx, user.id)
+            const current = await tx.userTicket.findFirst({ where: { id: ticketId, userId: user.id } })
+            if (!current) throw notFound()
+            const prepared = await prepare(tx, data)
+            const userConcertId = await resolveUserConcert(tx, user.id, prepared, current.userConcertId)
+            const updated = await tx.userTicket.update({
               where: { id: ticketId, userId: user.id },
-              data: await prepare(tx, data),
+              data: { ...prepared, userConcertId },
             })
-            if (!updated.count) throw notFound()
+            if (current.userConcertId !== userConcertId) await removeEmptyConcert(tx, user.id, current.userConcertId)
             await tx.auditLog.create({
               data: { userId: user.id, action: 'UPDATE', resource: 'userTicket', recordId: ticketId },
             })
-            return tx.userTicket.findFirstOrThrow({ where: { id: ticketId, userId: user.id } })
+            return updated
           }),
         )
       })
@@ -279,8 +298,11 @@ export function registerWallet(app: FastifyInstance, origin: string) {
         const user = { id: owner(req) }
         const { id: ticketId } = recordId.parse(req.params)
         await db.$transaction(async (tx) => {
-          const deleted = await tx.userTicket.deleteMany({ where: { id: ticketId, userId: user.id } })
-          if (!deleted.count) throw notFound()
+          await lockWallet(tx, user.id)
+          const ticket = await tx.userTicket.findFirst({ where: { id: ticketId, userId: user.id } })
+          if (!ticket) throw notFound()
+          await tx.userTicket.delete({ where: { id: ticketId, userId: user.id } })
+          await removeEmptyConcert(tx, user.id, ticket.userConcertId)
           await tx.auditLog.create({
             data: { userId: user.id, action: 'DELETE', resource: 'userTicket', recordId: ticketId },
           })
@@ -292,8 +314,69 @@ export function registerWallet(app: FastifyInstance, origin: string) {
   )
 }
 
+async function lockWallet(tx: Prisma.TransactionClient, userId: string) {
+  await tx.$queryRaw`SELECT id FROM "User" WHERE id=${userId}::uuid FOR UPDATE`
+}
+
+async function removeEmptyConcert(tx: Prisma.TransactionClient, userId: string, id: string | null) {
+  if (id) await tx.userConcert.deleteMany({ where: { id, userId, tickets: { none: {} } } })
+}
+
+const normalizeVenueText = (value: string | null | undefined) =>
+  value?.normalize('NFKC').trim().toLowerCase().replace(/\s+/g, ' ') ?? ''
+
+async function resolveUserConcert(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  ticket: Awaited<ReturnType<typeof prepare>>,
+  previousId?: string | null,
+) {
+  const {
+    concertId, eventName, artistName, venueName, city, countryCode, eventDate, eventLocalTime, eventStartAt, eventTimeZone,
+  } = ticket
+  const activity = {
+    userId, concertId, eventName, artistName, venueName, city, countryCode,
+    eventDate, eventLocalTime, eventStartAt, eventTimeZone,
+  }
+  if (concertId) {
+    const linked = await tx.userConcert.findFirst({ where: { userId, concertId }, orderBy: { createdAt: 'asc' } })
+    if (linked) return linked.id
+  }
+
+  // 日期或場館不足時，只能沿用正在編輯的活動。同行程寫入由帳號資料列鎖序列化。
+  const candidates = eventDate && venueName
+    ? await tx.userConcert.findMany({ where: { userId, eventDate } })
+    : previousId
+      ? await tx.userConcert.findMany({ where: { id: previousId, userId, eventDate } })
+      : []
+  const same = candidates.filter((candidate) =>
+    normalizeVenueText(candidate.eventName) === normalizeVenueText(eventName) &&
+    normalizeVenueText(candidate.artistName) === normalizeVenueText(artistName) &&
+    normalizeVenueText(candidate.venueName) === normalizeVenueText(venueName) &&
+    candidate.eventLocalTime === eventLocalTime &&
+    !(candidate.concertId && concertId && candidate.concertId !== concertId) &&
+    !(candidate.city && city && normalizeVenueText(candidate.city) !== normalizeVenueText(city)) &&
+    !(candidate.countryCode && countryCode && candidate.countryCode !== countryCode) &&
+    !(candidate.eventTimeZone && eventTimeZone && candidate.eventTimeZone !== eventTimeZone),
+  )
+  if (same.length !== 1) return (await tx.userConcert.create({ data: activity })).id
+
+  const match = same[0]!
+  await tx.userConcert.update({
+    where: { id: match.id, userId },
+    data: {
+      concertId: match.concertId ?? concertId,
+      city: match.city ?? city,
+      countryCode: match.countryCode ?? countryCode,
+      eventTimeZone: match.eventTimeZone ?? eventTimeZone,
+      eventStartAt: match.eventStartAt ?? eventStartAt,
+    },
+  })
+  return match.id
+}
+
 async function prepare(
-  tx: import('@prisma/client').Prisma.TransactionClient,
+  tx: Prisma.TransactionClient,
   values: z.infer<typeof ticketInput>,
 ) {
   if (
@@ -316,8 +399,7 @@ async function prepare(
   )
     throw new HttpError(422, 'CONCERT', '請確認關聯場次的日期與城市')
   let eventStartAt: Date | null = null
-  if (eventTime) {
-    if (!eventDate || !eventTimeZone) throw new HttpError(422, 'TIME', '填寫時間時請指定日期與時區')
+  if (eventTime && eventDate && eventTimeZone) {
     const [row] = await tx.$queryRaw<
       { instant: Date }[]
     >`SELECT (${eventDate + ' ' + eventTime}::timestamp AT TIME ZONE ${eventTimeZone}) AS instant`
@@ -332,6 +414,7 @@ async function prepare(
     ...fields,
     artistId: concert?.artistId ?? null,
     eventDate: dateForDb(eventDate),
+    eventLocalTime: eventTime ?? null,
     eventStartAt,
     eventTimeZone,
   }

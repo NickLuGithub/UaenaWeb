@@ -18,8 +18,11 @@ import { rankConcert } from '../lib/wallet-match'
 
 type Ticket = {
   concertId: string | null
+  userConcertId: string | null
+  userConcert?: { eventName: string; eventDate: string | null; countryCode: string | null } | null
   eventTimeZone: string | null
   eventTime: string | null
+  eventLocalTime: string | null
   eventStartAt: string | null
   ticketType: string | null
   ticketIssuer: string | null
@@ -95,6 +98,7 @@ type Job = {
   status: string
   maxAttempts: number
   attempts: number
+  errorCode?: string | null
   ticket?: { id: string }
   result?: { parsedFields: Partial<Ticket>; fieldConfidence: Record<string, string>; parserType: string }
 }
@@ -119,8 +123,13 @@ function Editor({
     initial.concertId ??
     (jobId && ranked[0]?.score === 100 && ranked[1]?.score !== 100 ? ranked[0].concertId : '')
   const concert = ranked.find((c) => c.concertId === selected)
-  const ticket = { ...initial, ...(choice === undefined && initial.id ? {} : concert) }
-  if (initial.eventStartAt && initial.eventTimeZone)
+  const ticket = {
+    ...initial,
+    ...(choice === undefined && initial.id ? {} : concert),
+    ...(jobId && initial.eventName ? { eventName: initial.eventName } : {}),
+  }
+  ticket.eventTime ??= initial.eventLocalTime
+  if (!ticket.eventTime && initial.eventStartAt && initial.eventTimeZone)
     ticket.eventTime = new Date(initial.eventStartAt).toLocaleTimeString('en-GB', {
       timeZone: initial.eventTimeZone,
       hour: '2-digit',
@@ -178,10 +187,11 @@ function Editor({
   return (
     <form className="detail-panel admin-editor" onSubmit={submit}>
       <h2>{initial.id ? '編輯票券' : jobId ? '確認辨識結果' : '手動新增票券'}</h2>
+      {jobId && <p>確認後會以活動名稱加入我的行程。同場票券會自動歸在一起。</p>}
       <label className="form-field">
         關聯公開場次（切換會更新活動資料）
         <select value={selected} onChange={(e) => choose(e.target.value)}>
-          <option value="">私人活動</option>
+          <option value="">只加入我的行程</option>
           {ranked.map((c) => (
             <option key={c.concertId} value={c.concertId}>
               {c.score ? '可能符合 · ' : ''}
@@ -282,24 +292,38 @@ function Review({ id, csrf }: { id: string; csrf: string }) {
     onSuccess: () => job.refetch(),
   })
   if (!job.data) return <DataState loading={job.isPending} error={job.error} />
-  const { status, result, ticket } = job.data
+  const { status, result, ticket, errorCode } = job.data
   if (ticket) return <Link href={'/wallet/' + ticket.id}>查看已確認票券</Link>
   if (['EXPIRED', 'CANCELLED'].includes(status)) return <Link href="/wallet/scan">任務已結束，重新掃描</Link>
+  const messages: Record<string, string> = {
+    NO_TEXT: '未讀到文字。請確認票面已對焦且光線均勻，再重新拍攝，或在下方手動填寫。',
+    NO_FIELDS: '已讀到文字，但無法帶入票券欄位。請在下方手動填寫，或重新裁切並保留活動、日期與座位。',
+    TIMEOUT: '辨識逾時。可重新掃描票券，或改用手動新增。',
+    OCR_FAILED: '辨識處理失敗。請重試辨識、重新掃描，或改用手動新增。',
+  }
+  const issue = (status === 'NEEDS_REVIEW' || status === 'FAILED') && errorCode ? messages[errorCode] : undefined
   return (
     <div className="stack">
       <p role="status">
-        {status === 'NEEDS_REVIEW'
+        {issue ?? (status === 'NEEDS_REVIEW'
           ? '辨識完成 · ' + result?.parserType + ' · 請逐欄核對，標記僅供參考'
           : status === 'FAILED'
-            ? '辨識失敗，請取消後重新拍攝'
+            ? '辨識失敗。可重新掃描票券，或改用手動新增。'
             : status === 'PROCESSING'
               ? '正在辨識…'
-              : '排隊中…'}
+              : '排隊中…')}
       </p>
-      {status === 'FAILED' && job.data.attempts < job.data.maxAttempts && (
-        <Button onClick={() => retry.mutate()}>重試辨識</Button>
+      {(issue || status === 'FAILED') && (
+        <div className="editor-actions">
+          {status === 'FAILED' && job.data.attempts < job.data.maxAttempts && (
+            <Button disabled={retry.isPending} onClick={() => retry.mutate()}>重試辨識</Button>
+          )}
+          <Button variant="outline" asChild><Link href="/wallet/scan">重新掃描</Link></Button>
+          {status === 'FAILED' && <Button variant="outline" asChild><Link href="/wallet/new">手動新增票券</Link></Button>}
+        </div>
       )}
       {retry.error && <p role="alert">{retry.error.message}</p>}
+      <small>清晰私人預覽，僅本人可查看。</small>
       <PrivatePreview url={'ocr/jobs/' + id + '/preview'} />
       <Button variant="outline" onClick={() => cancel.mutate()}>
         取消並刪除暫存照片
@@ -360,14 +384,16 @@ function Detail({ id, edit, csrf }: { id: string; edit: boolean; csrf: string })
     <div className="stack">
       <Card t={t} />
       <p>
-        {t.eventStartAt &&
-          new Date(t.eventStartAt).toLocaleString('zh-TW', { timeZone: t.eventTimeZone || 'UTC' })}{' '}
+        {t.eventStartAt
+          ? new Date(t.eventStartAt).toLocaleString('zh-TW', { timeZone: t.eventTimeZone || 'UTC' })
+          : t.eventLocalTime}{' '}
         {t.eventTimeZone}
       </p>
       <p>
         {[t.ticketPlatform, t.ticketType, t.ticketIssuer, t.admissionNumber, t.notes].filter(Boolean).join(' · ')}
       </p>
       <div className="editor-actions">
+        {t.userConcertId && <Link className="text-link" href={'/wallet/events/' + t.userConcertId}>查看這場演唱會</Link>}
         <Link className="wallet-action" href={'/wallet/' + id + '/edit'}>
           編輯
         </Link>
@@ -399,15 +425,48 @@ function Detail({ id, edit, csrf }: { id: string; edit: boolean; csrf: string })
     </div>
   )
 }
+function EventDetail({ id }: { id: string }) {
+  const query = useQuery({
+    queryKey: ['wallet', 'event', id],
+    gcTime: 0,
+    queryFn: () => api<Pick<Ticket, 'eventName' | 'artistName' | 'eventDate' | 'eventLocalTime' | 'venueName' | 'city'> &
+      { tickets: Ticket[] }>('/wallet/events/' + id),
+  })
+  const event = query.data
+  if (!event) return <DataState loading={query.isPending} error={query.error} />
+  return (
+    <>
+      <PageTitle title={event.eventName}>
+        {[event.artistName, event.eventDate || '日期未定', event.eventLocalTime, event.city, event.venueName]
+          .filter(Boolean).join(' · ')}
+      </PageTitle>
+      <section className="wallet-grid" aria-label="這場演唱會的票券">
+        {event.tickets.map((ticket) => <Card key={ticket.id} t={ticket} />)}
+      </section>
+    </>
+  )
+}
 function Schedule({ tickets }: { tickets: Ticket[] }) {
   const [month, set] = useState(todayDate().slice(0, 7))
   const groups = new Map<string, Ticket[]>()
   for (const t of tickets) {
-    if (!t.eventDate?.startsWith(month) || !['PURCHASED', 'ATTENDED'].includes(t.ticketStatus)) continue
+    if (!['PURCHASED', 'ATTENDED'].includes(t.ticketStatus)) continue
     const k =
-      t.concertId || JSON.stringify([t.eventDate, t.artistName, t.eventName, t.venueName, t.city, t.eventStartAt])
+      t.userConcertId || t.concertId || JSON.stringify([t.eventDate, t.artistName, t.eventName, t.venueName, t.city, t.eventStartAt])
     groups.set(k, [...(groups.get(k) ?? []), t])
   }
+  const events = Array.from(groups.values()).map(([first, ...rest]) => {
+    const ticket = first!
+    return {
+      id: ticket.userConcertId ?? ticket.id,
+      href: ticket.userConcertId ? '/wallet/events/' + ticket.userConcertId : '/wallet/' + ticket.id,
+      title: ticket.userConcert?.eventName ?? ticket.eventName,
+      date: (ticket.userConcert?.eventDate ?? ticket.eventDate)?.slice(0, 10),
+      countryCode: ticket.userConcert?.countryCode ?? ticket.countryCode,
+      count: 1 + rest.length,
+    }
+  })
+  const undated = events.filter((event) => !event.date)
   return (
     <section>
       <MonthJump month={month} onJump={set} />
@@ -419,20 +478,22 @@ function Schedule({ tickets }: { tickets: Ticket[] }) {
           <span key={i}>
             {d?.day}
             {d &&
-              Array.from(groups.values())
-                .filter((g) => g[0]?.eventDate === d.date)
-                .map((g) => {
-                  const t = g[0]!
-                  return (
-                    <Link key={t.id} href={'/wallet/' + t.id}>
-                      <CountryFlag code={t.countryCode} />
-                      {t.city} {t.artistName} ×{g.length}
-                    </Link>
-                  )
-                })}
+              events.filter((event) => event.date === d.date).map((event) => (
+                <Link key={event.id} href={event.href}>
+                  <CountryFlag code={event.countryCode} /> <LanguageText text={event.title} /> ×{event.count}
+                </Link>
+              ))}
           </span>
         ))}
       </div>
+      {undated.length > 0 && (
+        <section className="stack">
+          <h2>日期未定</h2>
+          {undated.map((event) => (
+            <Link key={event.id} href={event.href}><LanguageText text={event.title} /> ×{event.count}</Link>
+          ))}
+        </section>
+      )}
     </section>
   )
 }
@@ -641,6 +702,8 @@ export function Wallet({ path }: { path: string[] }) {
         <Editor initial={{}} csrf={csrf} />
       ) : id === 'import' && sub ? (
         <Review id={sub} csrf={csrf} />
+      ) : id === 'events' && sub ? (
+        <EventDetail id={sub} />
       ) : (
         <Detail id={id} edit={sub === 'edit'} csrf={csrf} />
       )}

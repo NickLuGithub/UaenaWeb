@@ -369,6 +369,10 @@ option { background: var(--raised); color: var(--text); }
 
 .wallet { overflow-wrap:anywhere; }
 .wallet canvas { display:block; width:min(100%,36rem); margin:auto; border-radius:1rem; }
+.wallet-crop-preview { inline-size:min(100%,36rem); min-inline-size:0; margin-inline:auto; }
+.wallet-crop-preview[data-zoomed="true"] { max-block-size:min(60vh,32rem); overflow:auto; }
+.wallet .wallet-crop-preview canvas { width:100%; }
+.wallet .wallet-crop-preview[data-zoomed="true"] canvas { width:200%; }
 .wallet-action { cursor:pointer; display:inline-flex; padding:.7rem 1rem; border-radius:2rem; color:var(--primary-ink); background:var(--primary); }
 .wallet-action:focus-within { outline:3px solid var(--focus); }
 .wallet .editor-actions,.wallet-stats { display:flex; flex-wrap:wrap; gap:.75rem; align-items:center; }
